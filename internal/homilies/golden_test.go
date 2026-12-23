@@ -90,6 +90,8 @@ func (y goldenYouTube) DownloadFile(_ context.Context, request ytdlp.FileRequest
 	return path, os.WriteFile(path, content, 0o644)
 }
 
+var rootedPath = regexp.MustCompile(`<ROOT>[^"\n]*`)
+
 func readGolden(t *testing.T) (golden struct {
 	Cases   []goldenCase
 	Liturgy map[string]string
@@ -305,6 +307,8 @@ func normalize(value any, root string) any {
 	switch value := value.(type) {
 	case string:
 		value = strings.ReplaceAll(value, root, "<ROOT>")
+		// Os resultados de referência usam as barras do Linux.
+		value = rootedPath.ReplaceAllStringFunc(value, filepath.ToSlash)
 		value = isoTime.ReplaceAllString(value, "<T>")
 		value = readableTime.ReplaceAllString(value, "<T>")
 		if value = duration.ReplaceAllString(value, " · <D></p>"); value == "" {

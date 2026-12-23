@@ -77,7 +77,7 @@ func TestRealDownload(t *testing.T) {
 	client := realClient(t)
 	site := t.TempDir()
 	ffmpeg(t, "-f", "lavfi", "-i", "testsrc=d=2:s=64x64", "-f", "lavfi", "-i", "sine=d=2", "-pix_fmt", "yuv420p", filepath.Join(site, "a.mp4"))
-	ffmpeg(t, "-i", filepath.Join(site, "a.mp4"), "-map", "0", "-c", "copy", "-f", "dash", filepath.Join(site, "separado.mpd"))
+	ffmpeg(t, "-i", filepath.Join(site, "a.mp4"), "-map", "0", "-c", "copy", "-f", "dash", filepath.ToSlash(filepath.Join(site, "separado.mpd")))
 	ffmpeg(t, "-i", filepath.Join(site, "a.mp4"), "-c", "copy", filepath.Join(site, "b.mp4"))
 	feed := `<rss version="2.0"><channel><title>P</title>
 <item><title>Título ção</title><link>URL/a.mp4</link></item>

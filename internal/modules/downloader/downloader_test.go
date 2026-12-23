@@ -121,7 +121,7 @@ func TestSuccessfulJobTracksItemsAndPassesAppFolders(t *testing.T) {
 	waitFor(t, func() bool { return h.state(t, job.ID) == JobDone })
 
 	done, _ := h.module.Job(job.ID)
-	if len(done.Items) != 1 || !done.Items[0].Done || done.Items[0].File != "/tmp/dest/Vídeo 1.mp4" {
+	if len(done.Items) != 1 || !done.Items[0].Done || done.Items[0].File != filepath.FromSlash("/tmp/dest/Vídeo 1.mp4") {
 		t.Fatalf("itens = %+v", done.Items[0])
 	}
 	if done.OK != 1 || done.Request.Preset != "best_video" {

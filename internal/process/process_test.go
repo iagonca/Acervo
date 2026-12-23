@@ -116,7 +116,7 @@ func TestCancelKillsProcessAndChildren(t *testing.T) {
 		Program: python(t),
 		Args: []string{script(t, `import subprocess, sys, time
 subprocess.Popen([sys.executable, "-c",
-    "import time; time.sleep(1.5); open(r'`+marker+`', 'w').write('x')"])
+    "import time; time.sleep(1.5); open('`+filepath.ToSlash(marker)+`', 'w').write('x')"])
 print("started", flush=True)
 time.sleep(30)`)},
 	}

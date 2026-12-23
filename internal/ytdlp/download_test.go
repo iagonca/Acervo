@@ -3,6 +3,7 @@ package ytdlp
 import (
 	"context"
 	"encoding/json"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -55,7 +56,7 @@ ERROR: [youtube] d: Video unavailable
 	var got []string
 	for _, e := range events {
 		data, _ := json.Marshal(e.Percent)
-		got = append(got, strings.Join([]string{string(e.Kind), e.ID, e.Stage, e.File, e.Message, string(data)}, "|"))
+		got = append(got, strings.Join([]string{string(e.Kind), e.ID, e.Stage, filepath.ToSlash(e.File), e.Message, string(data)}, "|"))
 	}
 	want := []string{
 		"warning||||aviso|null", "item|a||||null", "progress|a||||33.3", "progress|a||||null", "progress|a||||100",
