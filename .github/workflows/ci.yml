@@ -1,0 +1,62 @@
+# Testes do app e build do .exe.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: App
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Formatação
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - run: go vet ./...
+      - name: go vet (Windows)
+        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
+      - run: go test -race ./...
+      - name: Build do .exe
+        run: .github/scripts/package.sh "0.0.0-ci.${GITHUB_SHA::7}" dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Acervo-exe
+          path: dist/Acervo.exe*
+          retention-days: 14
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    env:
+      YTDLP_VERSION: 2026.12.12
+      YTDLP_SHA256: 4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      # O mesmo ffmpeg que o app instala: endereço e SHA-256 vêm do tool.go.
+      - name: Baixar o yt-dlp e o ffmpeg
+        shell: bash
+        run: |
+          tools="$RUNNER_TEMP/tools"
+          mkdir "$tools" && cd "$tools"
+          curl -fsSLo yt-dlp.exe "https://github.com/yt-dlp/yt-dlp/releases/download/$YTDLP_VERSION/yt-dlp.exe"
+          url="$(grep -o 'https://.*ffmpeg.*\.zip' "$GITHUB_WORKSPACE/internal/install/tool.go")"
+          sha256="$(grep -A1 'ffmpeg.*\.zip' "$GITHUB_WORKSPACE/internal/install/tool.go" | grep -oE '[0-9a-f]{64}')"
+          curl -fsSLo ffmpeg.zip "$url"
+          printf '%s *%s\n' "$YTDLP_SHA256" yt-dlp.exe "$sha256" ffmpeg.zip | sha256sum -c -
+          unzip -qj ffmpeg.zip '*/bin/ff*.exe'
+          cygpath -w "$tools" >> "$GITHUB_PATH"
+          echo "ACERVO_YTDLP=$(cygpath -w "$tools/yt-dlp.exe")" >> "$GITHUB_ENV"
+      - run: go test ./...

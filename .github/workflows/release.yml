@@ -1,0 +1,43 @@
+# Monta o rascunho de uma release com o Acervo.exe quando uma tag vX.Y.Z é
+# enviada. Quem assina e publica é o publish.sh, no Mac: a chave não fica no
+# GitHub, e o app recusa uma versão sem assinatura.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Conferir a tag
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "tag fora do formato vX.Y.Z: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          if [ ! -s internal/signing/public_key.txt ]; then
+            echo "falta a chave pública; rode go run ./cmd/sign keygen no Mac" >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Testes
+        run: go test ./...
+
+      - name: Empacotar
+        run: .github/scripts/package.sh "${GITHUB_REF_NAME#v}" dist
+
+      - name: Criar o rascunho
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

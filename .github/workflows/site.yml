@@ -1,0 +1,48 @@
+# Publica o site no GitHub Pages: a pasta site/, com o manual, e o Acervo.exe
+# da última versão. Roda a cada versão publicada; para uma correção só do site,
+# use "Run workflow".
+name: Site
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Juntar o Acervo.exe da última versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern 'Acervo.exe*' --dir site
+          cd site
+          sha256sum -c Acervo.exe.sha256
+          version="$(gh release view --json tagName --jq .tagName)"
+          sha256="$(cut -d' ' -f1 Acervo.exe.sha256)"
+          [[ "$version" =~ ^v[0-9.]+$ && "$sha256" =~ ^[0-9a-f]{64}$ ]]
+          sed -i "s/__VERSION__/${version#v}/; s/__SHA256__/$sha256/" index.html
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
