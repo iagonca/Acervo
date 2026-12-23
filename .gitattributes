@@ -1,0 +1,3 @@
+# As mesmas quebras de linha em qualquer sistema: há arquivos embutidos no
+# executável, e outros com assinatura conferida nos testes.
+* text=auto eol=lf
