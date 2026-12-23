@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acervo: as homilias novas na sua pasta, todo dia</title>
+<meta name="description" content="Programa gratuito para Windows que guarda as homilias de uma playlist do YouTube, numeradas e em ordem, e também baixa outros vídeos.">
+<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="./"><img src="icone.svg" alt="" width="24" height="24"> Acervo</a>
+  <nav>
+    <a href="#como-usar">Como usar</a>
+    <a href="#seguranca">Segurança</a>
+    <a href="manual/">Manual</a>
+    <a href="https://github.com/iagonca/Acervo">Código</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>As homilias novas na sua pasta, todo dia</h1>
+    <p>O Acervo confere uma playlist do YouTube no horário que você escolher e guarda cada homilia nova no computador, numerada e em ordem. Se a pasta estiver no OneDrive, elas aparecem também no celular.</p>
+    <div class="download">
+      <a class="button" href="Acervo.exe" download>Baixar para Windows</a>
+      <p>Versão __VERSION__, gratuita. Para Windows 10 e 11 de 64 bits.</p>
+    </div>
+    <div class="hero-shot"><img src="imagens/inicio.webp" width="1100" height="620" alt="Tela inicial do Acervo: as homilias estão em dia, e a última é a de número 1586"></div>
+  </div>
+
+  <section class="pair">
+    <div>
+      <h2>Toda a coleção, com o que falta à vista</h2>
+      <p>A biblioteca mostra cada homilia com o dia litúrgico e a cor do tempo em que foi pregada. Dá para buscar pelo assunto, pelo número ou pela data.</p>
+      <p>Quando um dia da semana não aparece na sequência, o Acervo avisa. Assim você sabe que aquela homilia não foi publicada ou saiu do canal.</p>
+    </div>
+    <img src="imagens/biblioteca.webp" width="1100" height="700" alt="Biblioteca com as homilias do Advento, uma por linha" loading="lazy">
+  </section>
+
+  <section class="pair flip">
+    <div>
+      <h2>Baixa outros vídeos também</h2>
+      <p>Cole links de vídeos, playlists ou canais, escolha entre vídeo e só áudio e acompanhe a fila. Há opções para legendas, resolução e aparelhos antigos, guardadas para quem precisar delas.</p>
+      <p class="muted">Baixe apenas o que você tem direito de guardar, e respeite os termos de cada site.</p>
+    </div>
+    <img src="imagens/baixar.webp" width="1100" height="700" alt="Tela Baixar vídeos, com um download em andamento" loading="lazy">
+  </section>
+
+  <section id="como-usar">
+    <h2>Como instalar e usar</h2>
+    <ol class="steps">
+      <li><strong>Baixe e abra o Acervo.exe.</strong> O Windows pode mostrar um aviso azul, porque o programa não tem um certificado comercial. Clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>.</li>
+      <li><strong>Siga a configuração inicial no navegador.</strong> O Acervo se copia para a sua pasta de usuário, sem pedir senha de administrador, e baixa os programas de que precisa.</li>
+      <li><strong>Escolha a pasta e a playlist.</strong> Se a pasta já tiver homilias, ele pergunta qual vídeo corresponde à última delas e continua dali.</li>
+      <li><strong>Escolha o horário.</strong> A partir daí ele trabalha sozinho, num ícone perto do relógio. Se o computador estiver desligado na hora, a sincronização acontece quando ele ligar.</li>
+      <li><strong>Para baixar outro vídeo,</strong> clique no ícone, abra <strong>Baixar</strong> e cole o link.</li>
+    </ol>
+    <p>O <a href="manual/">manual</a> mostra cada tela e explica os avisos.</p>
+  </section>
+
+  <section id="seguranca" class="prose">
+    <h2>Segurança e privacidade</h2>
+    <p>O Acervo não tem cadastro nem coleta dados de uso. Ele se conecta ao YouTube, ou ao site do link que você colar, e ao GitHub, de onde vêm as atualizações e os programas auxiliares. As telas abrem no navegador, mas são servidas pelo próprio programa, dentro do computador.</p>
+    <p>Cada versão nova do Acervo é assinada, e o programa instalado recusa o que não tiver essa assinatura. O <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, o Deno e o ffmpeg, que fazem os downloads, também são conferidos antes de rodar.</p>
+    <h3>Conferir o arquivo baixado</h3>
+    <p>No PowerShell, dentro da pasta do download, rode <code>Get-FileHash Acervo.exe</code>. O resultado precisa ser igual a este:</p>
+    <p><code>__SHA256__</code></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">O Acervo é software livre, sob a <a href="https://github.com/iagonca/Acervo/blob/master/LICENSE">licença GPL-3.0</a>. Não tem ligação com o YouTube nem com o Google.</div>
+</footer>
+</body>
+</html>

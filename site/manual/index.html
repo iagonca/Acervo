@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual do Acervo</title>
+<link rel="stylesheet" href="../estilo.css">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../"><img src="../icone.svg" alt="" width="24" height="24"> Acervo</a>
+  <nav><a href="manual-do-acervo.pdf">Manual em PDF</a> <a href="../">Voltar ao site</a></nav>
+</header>
+<main class="wrap manual">
+  <nav class="toc" aria-label="Neste manual">
+    <ul>
+      <li><a href="#comecar">Antes de começar</a></li>
+      <li><a href="#instalar">Instalação</a></li>
+      <li><a href="#ponto-de-partida">O ponto de partida</a></li>
+      <li><a href="#icone">O ícone perto do relógio</a></li>
+      <li><a href="#inicio">A tela Início</a></li>
+      <li><a href="#homilias">A tela Homilias</a></li>
+      <li><a href="#baixar">Baixar outros vídeos</a></li>
+      <li><a href="#configuracoes">Configurações</a></li>
+      <li><a href="#nomes">Os nomes dos arquivos</a></li>
+      <li><a href="#avisos">Os dois arquivos de aviso</a></li>
+      <li><a href="#cuidados">Cuidados com a pasta das homilias</a></li>
+      <li><a href="#problemas">Se algo der errado</a></li>
+      <li><a href="#lugares">Onde cada coisa fica</a></li>
+    </ul>
+  </nav>
+  <div>
+    <h1>Manual do Acervo</h1>
+    <p>O Acervo fica perto do relógio do Windows. Todo dia ele confere a playlist, baixa as homilias novas e as guarda numeradas numa pasta do computador. Também baixa outros vídeos quando você pedir.</p>
+
+    <section id="comecar">
+<h2>Antes de começar</h2>
+<p>A instalação é feita uma vez, no computador que vai ficar responsável pelas homilias. O Acervo baixa sozinho tudo de que precisa. Tenha em mãos o arquivo <a href="../Acervo.exe" download>Acervo.exe</a>, que pode ficar na pasta Downloads, e decida em que pasta as homilias vão ficar.</p>
+<p>Se já existe uma pasta com a coleção, use ela mesma. O programa continua de onde ela parou, sem baixar de novo o que já está lá.</p>
+    </section>
+
+    <section id="instalar">
+<h2>Instalação</h2>
+<ol>
+<li>Dê um duplo clique em <strong>Acervo.exe</strong>. O Windows pode mostrar uma tela azul dizendo que protegeu o computador, porque o programa não tem um certificado comercial. Clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>.</li>
+<li>O navegador abre na <strong>Configuração inicial</strong>. No alto aparecem as etapas, com a atual em negrito.</li>
+<li>Em <strong>Instalação antiga</strong>, o Acervo procura a primeira versão do sincronizador. Se ela existir, clique em <strong>Importar</strong> para trazer a configuração. Se não, clique em <strong>Continuar</strong>.</li>
+<li>Em <strong>Componentes</strong>, clique em <strong>Instalar</strong> e espere. São uns 180 MB. Cada parte ganha um ✓ quando termina.<img src="../imagens/assistente-components.webp" alt="Etapa Componentes, com o Deno sendo baixado" loading="lazy"></li>
+<li>Em <strong>Pasta</strong>, clique em <strong>Escolher…</strong>, selecione a pasta das homilias e clique em <strong>Salvar pasta</strong>. Dentro do OneDrive, os arquivos aparecem também nos outros aparelhos.</li>
+<li>Em <strong>Playlist</strong>, confira o link ou cole outro. O botão <strong>Verificar</strong> mostra o nome, o canal e os vídeos mais recentes. Se estiver certo, clique em <strong>Salvar playlist</strong>.</li>
+<li>Em <strong>Ponto de partida</strong>, responda à pergunta da próxima seção, se ela aparecer.</li>
+<li>Em <strong>Horário</strong>, escolha a hora da sincronização diária e clique em <strong>Concluir</strong>.</li>
+</ol>
+<p>Daí em diante o Acervo abre junto com o Windows e tem um atalho no Menu Iniciar.</p>
+    </section>
+
+    <section id="ponto-de-partida">
+<h2>O ponto de partida</h2>
+<p>Esta pergunta só aparece quando a pasta já tem homilias, e só uma vez. Com ela, o programa fica sabendo quais vídeos da playlist já estão na pasta e não tenta baixar a coleção inteira de novo.</p>
+<img src="../imagens/ponto-de-partida.webp" alt="Pergunta sobre qual vídeo corresponde à homilia 1586" loading="lazy">
+<p>A tela mostra o arquivo de maior número da pasta e os vídeos mais recentes da playlist. Marque o vídeo que é essa mesma homilia, comparando o dia da semana, o número da semana e o assunto. A primeira opção vem marcada, mas nem sempre é a certa.</p>
+<p>Se errar, nada é apagado. Abra <strong>Homilias → Ponto de partida</strong> e escolha de novo.</p>
+    </section>
+
+    <section id="icone">
+<h2>O ícone perto do relógio</h2>
+<p>Se o ícone redondo do Acervo não aparecer, clique na setinha <strong>^</strong> ao lado dos outros. A cor diz como as coisas estão:</p>
+<table><tr><th>Cor</th><th>O que significa</th></tr>
+<tr><td>Verde</td><td>Tudo em dia.</td></tr><tr><td>Azul</td><td>Sincronizando ou baixando.</td></tr>
+<tr><td>Âmbar</td><td>Há uma pendência ou um dia faltando.</td></tr><tr><td>Vermelho</td><td>A última sincronização falhou.</td></tr></table>
+<p>Um clique abre o Acervo no navegador. O botão direito mostra um menu com as ações mais usadas e com <strong>Sair</strong>. Fechar o navegador não fecha o programa.</p>
+    </section>
+
+    <section id="inicio">
+<h2>A tela Início</h2>
+<p>A primeira frase diz se está tudo em dia. Se houver um problema, ela diz qual é e leva ao lugar de resolver. Embaixo fica a última homilia, com um botão para assistir.</p>
+<img src="../imagens/inicio.webp" alt="Início, com as homilias em dia" loading="lazy">
+<p><strong>Sincronizar agora</strong> confere a playlist na hora, sem esperar o horário marcado. Enquanto isso, a tela mostra o andamento e o botão vira <strong>Interromper</strong>.</p>
+<img src="../imagens/inicio-sincronizando.webp" alt="Início durante uma sincronização" loading="lazy">
+    </section>
+
+    <section id="homilias">
+<h2>A tela Homilias</h2>
+<h3>Biblioteca</h3>
+<p>Primeiro vêm as homilias que pedem atenção, e depois as que estão na pasta, da mais nova para a mais antiga. A faixa ao lado do número tem a cor do tempo litúrgico: verde no Tempo Comum, roxo no Advento e na Quaresma, dourado na Páscoa.</p>
+<img src="../imagens/biblioteca.webp" alt="Biblioteca de homilias" loading="lazy">
+<p>Clique no título para assistir, ou em <strong>Na pasta</strong> para ver o arquivo. A busca procura pelo número, pelo título, pelo dia litúrgico e pela data.</p>
+<p>Uma homilia que ainda não foi baixada tem o botão <strong>Baixar agora</strong> e um menu <strong>Mais</strong>:</p>
+<ul><li><strong>Tentar de novo na próxima</strong> zera as tentativas de um download que falhou.</li>
+<li><strong>Ignorar este vídeo</strong> serve para um vídeo que não é homilia.</li>
+<li><strong>Número fixo</strong> encaixa uma homilia atrasada entre as outras, com uma letra no fim, como 1558a.</li></ul>
+<h3>Playlist e pasta</h3>
+<p>Permite trocar a playlist e a pasta escolhidas na instalação. <strong>Reler a pasta</strong> refaz a lista a partir dos arquivos. Isso só é necessário quando a lista não bate com a pasta, e pode demorar, porque baixa do OneDrive os arquivos que estão só na nuvem.</p>
+<h3>Registro</h3>
+<p>Mostra a última sincronização linha a linha. Se algo falhar, a mensagem completa está aqui.</p>
+<img src="../imagens/registro.webp" alt="Registro de uma sincronização" loading="lazy">
+    </section>
+
+    <section id="baixar">
+<h2>Baixar outros vídeos</h2>
+<p>A tela <strong>Baixar</strong> serve para qualquer vídeo, playlist ou canal, e não mexe na pasta das homilias.</p>
+<img src="../imagens/baixar.webp" alt="Tela Baixar vídeos" loading="lazy">
+<ol><li>Cole os links, um por linha.</li>
+<li>Em <strong>O que baixar</strong>, escolha a qualidade do vídeo ou só o áudio.</li>
+<li>Confira a pasta em <strong>Salvar em</strong>.</li>
+<li>Clique em <strong>Baixar</strong>.</li></ol>
+<p><strong>Analisar o primeiro link</strong> mostra o título, a duração e as resoluções antes de baixar. O que terminou vai para o <strong>Histórico</strong>, e tirar um pedido dali não apaga o arquivo.</p>
+<p>As <strong>Opções avançadas</strong> cuidam de legendas, resolução, nomes dos arquivos e itens de uma playlist. Para uma TV ou um celular antigo, escolha <strong>Compatibilidade → Máxima</strong>. As escolhas podem ser guardadas como predefinição.</p>
+<p>A opção <strong>Usar login do navegador</strong> vem desligada. Com ela, o yt-dlp lê os cookies do navegador escolhido, que dão acesso às suas contas. Use só quando um vídeo exigir login.</p>
+    </section>
+
+    <section id="configuracoes">
+<h2>Configurações</h2>
+<p>Aqui ficam o horário da sincronização, a pasta padrão dos outros vídeos, as atualizações e a desinstalação.</p>
+<img src="../imagens/configuracoes.webp" alt="Tela Configurações" loading="lazy">
+<p>O Acervo procura atualizações uma vez por semana. Quando chega uma versão nova do programa, aparece o botão <strong>Reiniciar agora</strong>. Se ela não abrir direito, a anterior volta sozinha.</p>
+<p>Para desinstalar, abra <strong>Desinstalar o Acervo</strong>, digite DESINSTALAR e confirme. As homilias e os vídeos baixados continuam onde estão.</p>
+    </section>
+
+    <section id="nomes">
+<h2>Os nomes dos arquivos</h2>
+<p>Um arquivo se chama, por exemplo, <code>1586 - Homilia 4af 4 SA - João é o seu nome.mp4</code>. O número guarda a ordem da coleção. Depois vêm o dia da semana, a semana, o tempo litúrgico e o assunto.</p>
+<table><tr><th>Abreviação</th><th>O que significa</th></tr>
+<tr><td>Dom, Sab</td><td>domingo, sábado</td></tr><tr><td>2af a 6af</td><td>segunda a sexta-feira</td></tr>
+<tr><td>STC</td><td>Tempo Comum</td></tr><tr><td>SA</td><td>Advento</td></tr><tr><td>SQ</td><td>Quaresma</td></tr><tr><td>SP</td><td>Páscoa</td></tr></table>
+<p>Se o título do vídeo tiver dois-pontos, o arquivo usa um sinal parecido, porque o Windows não aceita dois-pontos em nomes.</p>
+    </section>
+
+    <section id="avisos">
+<h2>Os dois arquivos de aviso</h2>
+<p>Junto das homilias ficam dois arquivos que o programa reescreve a cada verificação. O <strong>Status das homilias.txt</strong> traz um resumo em poucas linhas, que dá para ler no celular pelo OneDrive. O <strong>Painel de homilias.html</strong> tem mais detalhes e abre no navegador. Se forem apagados, eles voltam na verificação seguinte.</p>
+    </section>
+
+    <section id="cuidados">
+<h2>Cuidados com a pasta das homilias</h2>
+<p>O programa descobre onde parou pelos nomes dos arquivos da pasta. Por isso, mexer neles atrapalha a numeração.</p>
+<ul><li>Não renomeie as homilias, principalmente o número da frente.</li>
+<li>Não tire arquivos da pasta. Para levar uma homilia a outro lugar, faça uma cópia.</li>
+<li>Para trocar a pasta de lugar, mova a pasta inteira e depois indique o lugar novo em <strong>Homilias → Playlist e pasta</strong>.</li>
+<li>Não use a mesma pasta com o Acervo em dois computadores.</li></ul>
+    </section>
+
+    <section id="problemas">
+<h2>Se algo der errado</h2>
+<p>Comece pela tela <strong>Início</strong>, que mostra o problema e o caminho para resolver. Se ela não abrir, procure o Acervo no Menu Iniciar.</p>
+<table><tr><th>O que aparece</th><th>O que fazer</th></tr>
+<tr><td>Uma homilia não pôde ser baixada</td><td>Esperar. O programa tenta de novo a cada sincronização, até cinco vezes. Depois disso, use <strong>Tentar de novo na próxima</strong>.</td></tr>
+<tr><td>A última sincronização falhou</td><td>Conferir a internet e clicar em <strong>Sincronizar agora</strong>. O motivo está em <strong>Homilias → Registro</strong>.</td></tr>
+<tr><td>Muitos vídeos novos de uma vez</td><td>O programa parou para não bagunçar a numeração. Use <strong>Reler a pasta</strong>, em <strong>Homilias → Playlist e pasta</strong>.</td></tr>
+<tr><td>Um dia falta na sequência</td><td>Nada. A homilia não foi publicada ou saiu do canal.</td></tr>
+<tr><td>O Acervo não respondeu, ou a página não abre</td><td>Abrir pelo ícone ou pelo Menu Iniciar. O endereço muda cada vez que o programa abre.</td></tr>
+<tr><td>O vídeo não toca na TV</td><td>Baixar de novo com <strong>Compatibilidade → Máxima</strong>, nas opções avançadas.</td></tr></table>
+<p>Se nada disso resolver, <a href="https://github.com/iagonca/Acervo/issues">relate o problema no GitHub</a>. Os relatos são públicos, então tire do texto nomes e caminhos de pastas que você não queira mostrar.</p>
+    </section>
+
+    <section id="lugares">
+<h2>Onde cada coisa fica</h2>
+<table><tr><th>O quê</th><th>Onde</th></tr>
+<tr><td>Homilias e avisos</td><td>Na pasta escolhida na configuração inicial</td></tr>
+<tr><td>Outros vídeos</td><td>Na pasta padrão, ou na escolhida em cada download</td></tr>
+<tr><td>O programa</td><td><code>%LOCALAPPDATA%\Acervo</code></td></tr>
+<tr><td>Registro para diagnóstico</td><td><code>%LOCALAPPDATA%\Acervo\logs\desktop.log</code></td></tr>
+<tr><td>Controle das homilias baixadas</td><td><code>%LOCALAPPDATA%\HomiliasSync</code></td></tr></table>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,77 @@
+:root {
+  --background: #ffffff; --panel: #f1f3f6; --border: #dde1e7; --text: #1b1e23; --muted: #5f6773;
+  --accent: #2f5fd0; --accent-text: #ffffff; --violet: #71459f;
+  --serif: "Sitka Heading", Constantia, Georgia, serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --background: #15171b; --panel: #262a31; --border: #30353d; --text: #e7e9ec; --muted: #9aa2ad;
+    --accent: #7ba3f0; --accent-text: #0f1420; --violet: #a884d4; }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--background); color: var(--text); font: 17px/1.6 "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
+h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); margin: 0; }
+h2 { font-size: 1.9rem; margin: 0 0 0.75rem; }
+h3 { font-size: 1.1rem; margin: 1.75rem 0 0.4rem; }
+code { font: 0.9em "Cascadia Code", Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { background: var(--panel); padding: 1rem 1.25rem; border-radius: 6px; overflow-x: auto; }
+
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; flex-wrap: wrap; padding-top: 1rem; padding-bottom: 1rem; }
+.top nav { display: flex; gap: 0.25rem 1.5rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--text); text-decoration: none; }
+.brand img { border: none; border-radius: 0; }
+footer { margin-top: 5rem; padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.95rem; }
+
+.hero { padding-top: 3.5rem; }
+.hero > p { max-width: 40rem; font-size: 1.2rem; margin: 1.25rem 0 1.75rem; }
+.download { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-bottom: 3rem; }
+.button { display: inline-block; padding: 0.75rem 1.6rem; border-radius: 4px; background: var(--accent); color: var(--accent-text); font-weight: 600; text-decoration: none; }
+.button:hover { filter: brightness(1.08); }
+.download p, .muted { color: var(--muted); }
+.download p { margin: 0; font-size: 0.95rem; }
+/* A mesma faixa que marca a homilia no app. */
+.hero-shot { border-left: 0.6rem solid var(--violet); padding-left: 1.25rem; }
+
+section { margin-top: 5rem; }
+.pair { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem 3.5rem; align-items: center; }
+.pair.flip { grid-template-columns: 1.5fr 1fr; }
+.pair.flip > img { order: -1; }
+.steps { padding-left: 1.4rem; max-width: 44rem; }
+.steps li { margin-bottom: 1rem; padding-left: 0.4rem; }
+.steps li::marker { font-weight: 600; color: var(--violet); }
+.prose { max-width: 44rem; }
+
+/* manual */
+.manual { display: grid; grid-template-columns: 14rem minmax(0, 46rem); gap: 0 4rem; padding-top: 2rem; }
+.manual .toc { position: sticky; top: 1.5rem; align-self: start; font-size: 0.95rem; }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin-bottom: 0.45rem; }
+.manual section { margin-top: 3.5rem; }
+.manual section img { margin: 1.25rem 0; }
+.manual table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+.manual th, .manual td { text-align: left; vertical-align: top; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid var(--border); }
+.manual li { margin-bottom: 0.4rem; }
+
+@media (max-width: 52rem) {
+  .pair, .pair.flip, .manual { grid-template-columns: minmax(0, 1fr); }
+  .pair.flip > img { order: 0; }
+  .manual .toc { position: static; }
+  .hero { padding-top: 2rem; }
+  section { margin-top: 3.5rem; }
+}
+@page { size: A4; margin: 1.6cm; }
+@media print {
+  body { font-size: 11pt; color: #000; background: #fff; }
+  .top nav, .toc { display: none; }
+  .manual { display: block; }
+  .manual section { margin-top: 2rem; }
+  h2, h3 { break-after: avoid; }
+  img, tr, pre { break-inside: avoid; }
+  img { max-height: 8cm; }
+}
