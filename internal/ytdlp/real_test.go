@@ -157,14 +157,18 @@ func TestRealProgramAgreesWithTheAllowedOptions(t *testing.T) {
 		return string(text)
 	}
 	for name, takesValue := range allowedOptions {
-		// Com valor colado, só uma opção que não recebe valor é recusada assim.
-		text := output(name+"=1", "--version")
-		if refused := strings.Contains(text, "does not take a value"); refused == takesValue || strings.Contains(text, "no such option") {
-			t.Errorf("%s: %s", name, text)
-		}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			// Com valor colado, só uma opção que não recebe valor é recusada assim.
+			text := output(name+"=1", "--version")
+			if refused := strings.Contains(text, "does not take a value"); refused == takesValue || strings.Contains(text, "no such option") {
+				t.Error(text)
+			}
+		})
 	}
+	help := output("--help")
 	for short, long := range shortOptions {
-		if help := output("--help"); !regexp.MustCompile(`(?m)^ +` + short + `, ` + long + `\b`).MatchString(help) {
+		if !regexp.MustCompile(`(?m)^ +` + short + `, ` + long + `\b`).MatchString(help) {
 			t.Errorf("%s não é %s", short, long)
 		}
 	}
