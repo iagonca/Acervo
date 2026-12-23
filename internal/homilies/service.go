@@ -200,6 +200,7 @@ func (s *Service) Library() (Library, error) {
 
 	library := Library{Counts: map[string]int{}, LastListingAt: current.LastListingAt}
 	add := func(item LibraryItem) {
+		item.LiturgicalDay = readableLiturgicalDay(item.Title)
 		library.Items = append(library.Items, item)
 		library.Counts[item.Status]++
 	}
@@ -209,7 +210,6 @@ func (s *Service) Library() (Library, error) {
 			Status: ItemDownloaded, ID: videoID, Number: item.Number.String(), Title: item.Title,
 			FileName: item.FileName, Path: filepath.Join(config.DestinationDir, item.FileName),
 			Size: max(item.Size, 0), UploadDate: current.Downloaded[videoID].UploadDate,
-			LiturgicalDay: readableLiturgicalDay(item.Title),
 		})
 	}
 	for _, videoID := range slices.Sorted(maps.Keys(current.Pending)) {
@@ -217,7 +217,6 @@ func (s *Service) Library() (Library, error) {
 		add(LibraryItem{
 			Status: ItemPending, ID: videoID, Title: record.Title, Attempts: record.Attempts,
 			Error: record.LastError, LastAttempt: record.LastAttempt,
-			LiturgicalDay: readableLiturgicalDay(record.Title),
 		})
 	}
 	for _, videoID := range slices.Sorted(maps.Keys(current.Unavailable)) {
@@ -225,8 +224,7 @@ func (s *Service) Library() (Library, error) {
 			Title: current.listedTitle(videoID), Error: current.Unavailable[videoID]})
 	}
 	for _, videoID := range slices.Sorted(maps.Keys(current.Ignored)) {
-		title := current.Ignored[videoID]
-		add(LibraryItem{Status: ItemIgnored, ID: videoID, Title: title, LiturgicalDay: readableLiturgicalDay(title)})
+		add(LibraryItem{Status: ItemIgnored, ID: videoID, Title: current.Ignored[videoID]})
 	}
 	for index, entry := range current.LastListing {
 		if _, pending := current.Pending[entry.ID]; pending || current.isKnown(entry.ID) {

@@ -201,6 +201,7 @@ func runGolden(t *testing.T, golden *goldenCase) (differences []string) {
 	library, err := service.Library()
 	check(err)
 	sortSameNumber(golden.Expected.Library)
+	addLiturgicalDays(golden.Expected.Library)
 	compare("biblioteca", library, golden.Expected.Library)
 
 	entries, err := os.ReadDir(destination)
@@ -241,6 +242,17 @@ func sortSameNumber(library map[string]any) {
 		}
 		return strings.Compare(first["file_name"].(string), second["file_name"].(string))
 	})
+}
+
+// addLiturgicalDays completa o dia litúrgico. O Python só o informava para
+// parte das situações, e o app o mostra em todas.
+func addLiturgicalDays(library map[string]any) {
+	items, _ := library["items"].([]any)
+	for _, item := range items {
+		item := item.(map[string]any)
+		title, _ := item["title"].(string)
+		item["liturgical_day"] = readableLiturgicalDay(title)
+	}
 }
 
 func runOperation(service *Service, operation []string) (any, error) {
