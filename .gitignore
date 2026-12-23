@@ -1,0 +1,13 @@
+# Executáveis gerados pelo build
+/dist/
+*.exe
+
+# Segredos: nunca versionar. A chave que assina as versões fica no Acesso às Chaves.
+*.key
+*.pem
+.env
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
