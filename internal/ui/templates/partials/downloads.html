@@ -1,0 +1,79 @@
+{{define "inspect"}}
+{{$v := .View}}
+<div class="preview inspect">
+  {{if $v.Thumbnail}}<img src="{{$v.Thumbnail}}" alt="" class="thumb" width="160">{{end}}
+  <div>
+    <p class="preview-title">{{$v.Title}}</p>
+    <p class="muted small">{{$v.Channel}}{{with $v.DurationText}} · {{.}}{{end}}</p>
+    {{if $v.IsPlaylist}}
+      <p class="small">Playlist com {{$v.Count}} vídeos.</p>
+    {{else}}
+      {{if $v.Heights}}<p class="small">Resoluções: {{range $i, $h := $v.Heights}}{{if $i}}, {{end}}{{$h}}p{{end}}</p>{{end}}
+      {{if $v.Subtitles}}<p class="small">Legendas: {{join $v.Subtitles ", "}}</p>{{end}}
+      {{if and (not $v.Subtitles) $v.AutoSubtitles}}<p class="small">Só legendas automáticas.</p>{{end}}
+    {{end}}
+    {{if .More}}<p class="hint">E mais {{count .More "link" "links"}} na lista.</p>{{end}}
+  </div>
+</div>
+{{end}}
+
+{{define "queue"}}
+<div id="queue" hx-get="/partials/downloads/queue" hx-trigger="sse:downloader" hx-swap="outerHTML">
+  <h2>Fila</h2>
+  {{if .Active}}
+    {{range .Active}}{{template "job" .}}{{end}}
+  {{else}}
+    <p class="empty">Nada baixando agora. Cole um link para começar.</p>
+  {{end}}
+
+  {{if .Finished}}
+  <div class="section-header">
+    <h2>Histórico</h2>
+    <form hx-post="/downloads/clear" hx-confirm="Apagar o histórico? Os arquivos baixados continuam nas pastas."><button class="button secondary small">Limpar histórico</button></form>
+  </div>
+  {{range .Finished}}{{template "job" .}}{{end}}
+  {{if .Hidden}}<p class="muted small">E mais {{count .Hidden "pedido antigo" "pedidos antigos"}}.</p>{{end}}
+  {{end}}
+</div>
+{{end}}
+
+{{define "job"}}
+<article class="job">
+  <div class="job-header">
+    <span class="job-title">
+      {{if eq (len .Request.URLs) 1}}{{index .Request.URLs 0}}{{else}}{{len .Request.URLs}} links{{end}}
+    </span>
+    <span><span class="badge {{.State}}">{{jobLabel .State}}</span></span>
+  </div>
+  <p class="muted small">{{presetLabel .Request.Preset}} · {{.Request.Destination}} · {{datetime .CreatedAt}}{{if .OK}} · {{count .OK "arquivo" "arquivos"}}{{end}}{{if .Skipped}} · {{count .Skipped "já baixado" "já baixados"}}{{end}}</p>
+
+  {{range .Items}}
+  <div class="job-item">
+    <p class="small"><strong>{{if .Title}}{{.Title}}{{else}}{{.ID}}{{end}}</strong>
+      {{if .Count}}<span class="muted">({{.Index}} de {{.Count}})</span>{{end}}
+      <span class="muted">{{stageLabel .Stage}}
+      {{if not .Done}}{{with percent .Percent}}{{.}}{{end}}{{with speed .Speed}} · {{.}}{{end}}{{with eta .ETA}} · falta {{.}}{{end}}{{end}}</span>
+    </p>
+    {{if .Done}}
+      <form hx-post="/open" hx-swap="none" class="inline-form"><input type="hidden" name="path" value="{{.File}}"><button class="button secondary small">Abrir</button></form>
+      <form hx-post="/open" hx-swap="none" class="inline-form"><input type="hidden" name="path" value="{{.File}}"><input type="hidden" name="reveal" value="1"><button class="button secondary small">Na pasta</button></form>
+    {{else if not .Skipped}}
+      {{template "progress" (percentNum .Percent)}}
+    {{end}}
+  </div>
+  {{end}}
+
+  {{if .Errors}}<ul class="job-errors">{{range .Errors}}<li>{{.}}</li>{{end}}</ul>{{end}}
+
+  <div class="actions">
+    {{if or (eq .State "queued") (eq .State "running")}}
+      <form hx-post="/downloads/{{.ID}}/cancel"><button class="button secondary small">Cancelar</button></form>
+    {{else}}
+      {{if ne .State "done"}}<form hx-post="/downloads/{{.ID}}/retry"><button class="button small">Tentar de novo</button></form>{{end}}
+      {{/* Com arquivo baixado, o "Na pasta" do item já leva à mesma pasta. */}}
+      {{if not .HasFiles}}<form hx-post="/open" hx-swap="none"><input type="hidden" name="path" value="{{.Request.Destination}}"><button class="button secondary small">Abrir a pasta</button></form>{{end}}
+      <form hx-post="/downloads/{{.ID}}/remove"><button class="link-button">Remover</button></form>
+    {{end}}
+  </div>
+</article>
+{{end}}

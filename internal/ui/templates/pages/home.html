@@ -1,0 +1,5 @@
+{{define "content"}}
+<div hx-get="/partials/home" hx-trigger="sse:homilies, sse:downloader, sse:updates" hx-swap="innerHTML">
+  {{template "home-cards" .Data}}
+</div>
+{{end}}

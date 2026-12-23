@@ -1,0 +1,69 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="narrow">
+<h1>Configuração inicial</h1>
+<ol class="steps">
+  {{range $d.Steps}}<li class="{{.State}}" {{if eq .State "current"}}aria-current="step"{{end}}>{{.Label}}</li>{{end}}
+</ol>
+
+<section>
+{{if eq $d.Step "migration"}}
+  <h2>Instalação antiga</h2>
+  {{if $d.LegacyFound}}
+    <p>Foi encontrada a versão antiga do sincronizador em <code>{{$d.Legacy.ProjectDir}}</code>. O app pode trazer de lá a configuração (playlist e pasta). O registro do que já foi baixado continua no mesmo lugar e é aproveitado sem cópia.</p>
+    <form hx-post="/setup/migration" hx-indicator="#migrating">
+      <label class="inline"><input type="checkbox" name="remove_task" checked> Remover a tarefa agendada antiga, para as homilias não serem baixadas duas vezes</label>
+      <p class="hint">A pasta antiga não é apagada. Dá para removê-la à mão depois de conferir que tudo funciona.</p>
+      <div class="actions">
+        <button class="button">Importar</button>
+        <a class="button secondary" href="{{$d.Next}}">Começar do zero</a>
+        <span id="migrating" class="muted small htmx-indicator">Importando…</span>
+      </div>
+    </form>
+  {{else}}
+    {{if $d.LegacyError}}<div class="banner warning"><span>Não foi possível procurar a instalação antiga: {{$d.LegacyError}}</span></div>
+    {{else}}<p>Nenhuma instalação antiga foi encontrada neste computador.</p>{{end}}
+    <div class="actions"><a class="button" href="{{$d.Next}}">Continuar</a></div>
+  {{end}}
+
+{{else if eq $d.Step "components"}}
+  <h2>Componentes</h2>
+  <p>O app baixa o yt-dlp, o Deno e o ffmpeg, dos sites de cada projeto. São uns 180 MB, e o que já estiver instalado é pulado.</p>
+  {{template "setup-components" $d.Components}}
+
+{{else if eq $d.Step "destination"}}
+  <h2>Pasta das homilias</h2>
+  {{template "destination-form" $d.Source}}
+
+{{else if eq $d.Step "playlist"}}
+  <h2>Playlist</h2>
+  {{template "playlist-form" $d.Source}}
+
+{{else if eq $d.Step "anchor"}}
+  <h2>Ponto de partida</h2>
+  {{if $d.StatusError}}
+    <div class="banner warning"><span>{{$d.StatusError}}</span></div>
+    <div class="actions"><a class="button" href="{{$d.Next}}">Continuar mesmo assim</a></div>
+  {{else if $d.NeedsAnchor}}
+    <p>A pasta já tem homilias, e o app precisa saber qual vídeo da playlist corresponde à de maior número. Tudo dali para trás é marcado como já baixado.</p>
+    <div hx-get="/partials/homilies/anchor-options?next={{$d.Next}}" hx-trigger="load" hx-swap="innerHTML">
+      <p class="status busy"><span class="dot"></span>Consultando a playlist no YouTube (leva uns 15 segundos)…</p>
+    </div>
+  {{else}}
+    <p>Nada a fazer aqui: o registro do que já foi baixado está em ordem.</p>
+    <div class="actions"><a class="button" href="{{$d.Next}}">Continuar</a></div>
+  {{end}}
+
+{{else if eq $d.Step "schedule"}}
+  <h2>Horário</h2>
+  <form hx-post="/setup/finish">
+    <label class="inline"><input type="checkbox" name="enabled" {{if $d.Schedule.Enabled}}checked{{end}}> Sincronizar sozinho todo dia</label>
+    <label for="time">Horário</label>
+    <input type="time" id="time" name="time" value="{{$d.Schedule.Time}}" class="short" required>
+    <p class="hint">Se o computador estiver desligado nesse horário, a sincronização acontece assim que ele ligar.</p>
+    <div class="actions"><button class="button">Concluir</button></div>
+  </form>
+{{end}}
+</section>
+</div>
+{{end}}

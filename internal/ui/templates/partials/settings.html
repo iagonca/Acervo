@@ -1,0 +1,31 @@
+{{define "updates"}}
+<div hx-get="/partials/updates" hx-trigger="sse:updates" hx-swap="outerHTML">
+  {{if .Disabled}}
+    <p class="muted">Modo de desenvolvimento: atualizações desligadas.</p>
+  {{else}}
+    <p class="muted">
+      {{if .Checking}}Procurando atualizações…{{else}}Última verificação: {{datetime .LastCheck}}.{{end}}
+    </p>
+    {{if .Error}}<div class="banner warning"><span>{{.Error}}</span></div>{{end}}
+    {{if .Components}}
+    <div class="table-wrap">
+      <table class="versions">
+        <thead><tr><th>Parte</th><th>Instalada</th><th>Mais recente</th></tr></thead>
+        <tbody>
+          {{range .Components}}
+          <tr><td>{{.Name}}</td><td>{{if .Installed}}{{.Installed}}{{else}}—{{end}}</td><td>{{if .Latest}}{{.Latest}}{{else}}—{{end}}</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{end}}
+    {{if .PendingRestart}}
+    <div class="banner section-gap">
+      <span>A versão {{.PendingRestart}} do app foi baixada e entra ao reiniciar.</span>
+      <form hx-post="/updates/restart" hx-confirm="Reiniciar agora? Downloads em andamento serão interrompidos."><button class="button">Reiniciar agora</button></form>
+    </div>
+    {{end}}
+    <div class="actions"><form hx-post="/updates/check"><button class="button secondary" {{if .Checking}}disabled{{end}}>Procurar agora</button></form></div>
+  {{end}}
+</div>
+{{end}}

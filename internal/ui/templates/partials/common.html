@@ -1,0 +1,22 @@
+{{/* Trechos usados por várias páginas. */}}
+
+{{define "flash"}}
+<div class="flash flash-{{.Kind}}" role="{{if eq .Kind "error"}}alert{{else}}status{{end}}">
+  <span>{{.Message}}</span>
+  <button type="button" class="flash-close" data-dismiss aria-label="Fechar">×</button>
+</div>
+{{end}}
+
+{{/* Campo de pasta com o botão que abre o seletor nativo. */}}
+{{define "folder-field"}}
+<div class="folder-field">
+  <input type="text" id="{{.ID}}" name="{{.Name}}" value="{{.Value}}" placeholder="C:\Users\...\Pasta" {{if not .Optional}}required{{end}} spellcheck="false">
+  <button type="button" class="button secondary" data-pick-folder="#{{.ID}}">Escolher…</button>
+</div>
+{{end}}
+
+{{define "progress"}}
+<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{printf "%.0f" .}}">
+  <div class="progress-bar" data-width="{{printf "%.1f" .}}"></div>
+</div>
+{{end}}

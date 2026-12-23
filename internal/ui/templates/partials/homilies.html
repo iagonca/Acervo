@@ -1,0 +1,200 @@
+{{define "homilies-subnav"}}
+<nav class="subnav" aria-label="Homilias">
+  <a href="/homilies" {{if eq . "library"}}aria-current="page"{{end}}>Biblioteca</a>
+  <a href="/homilies/source" {{if eq . "source"}}aria-current="page"{{end}}>Playlist e pasta</a>
+  <a href="/homilies/anchor" {{if eq . "anchor"}}aria-current="page"{{end}}>Ponto de partida</a>
+  <a href="/homilies/log" {{if eq . "log"}}aria-current="page"{{end}}>Registro</a>
+</nav>
+{{end}}
+
+{{define "sync-banner"}}
+<div hx-get="/partials/homilies/banner" hx-trigger="sse:homilies" hx-swap="outerHTML">
+  {{if .Running}}
+  <div class="banner info">
+    <span class="status busy"><span class="dot"></span>Sincronizando agora. <a href="/homilies/log">Acompanhar</a></span>
+    <form hx-post="/homilies/sync/cancel"><button class="button secondary small">Interromper</button></form>
+  </div>
+  {{end}}
+</div>
+{{end}}
+
+{{define "library"}}
+<div id="library" hx-get="/partials/homilies/library" hx-trigger="library-changed from:body" hx-swap="outerHTML" hx-include="#library-filters, #library-page">
+  {{if .Error}}
+    <div class="banner warning"><span>{{.Error}}</span></div>
+  {{else}}
+  {{/* A busca e a situação vão ao servidor, que devolve só a página pedida. */}}
+  <form id="library-filters" class="filters" role="search" hx-get="/partials/homilies/library/results" hx-target="#library-results" hx-swap="outerHTML" hx-trigger="input delay:300ms, change, submit" hx-include="this">
+    <input type="search" name="q" value="{{.Query}}" placeholder="Buscar por número, título ou dia" aria-label="Buscar">
+    <select name="status" aria-label="Situação">
+      <option value="">Todas as situações ({{.Total}})</option>
+      {{$filter := .Filter}}
+      {{range $key, $count := .Counts}}
+      <option value="{{$key}}" {{if eq $key $filter}}selected{{end}}>{{itemLabel $key}} ({{$count}})</option>
+      {{end}}
+    </select>
+  </form>
+
+  {{template "library-results" .}}
+
+  {{if .Gaps}}
+  <details id="gaps" class="more">
+    <summary>{{count (len .Gaps) "dia falta na sequência" "dias faltam na sequência"}}</summary>
+    <p class="hint">São dias litúrgicos que não estão na pasta, entre outros que estão. Podem não ter sido publicados, ou ter saído do canal.</p>
+    <ul class="plain">{{range .Gaps}}<li>{{day .Readable}}</li>{{end}}</ul>
+  </details>
+  {{end}}
+  {{end}}
+</div>
+{{end}}
+
+{{define "library-results"}}
+<div id="library-results">
+  {{if .Error}}
+    <div class="banner warning"><span>{{.Error}}</span></div>
+  {{else}}
+  <input type="hidden" id="library-page" name="page" value="{{.Page}}">
+  <p class="result-count">{{.Matching}} de {{.Total}}{{if gt .Pages 1}} · página {{.Page}} de {{.Pages}}{{end}}</p>
+
+  <table id="library-table" class="library">
+    <thead class="visually-hidden">
+      <tr><th>Nº</th><th>Homilia</th><th>Ações</th></tr>
+    </thead>
+    <tbody>
+    {{range .Items}}
+      <tr data-status="{{.Status}}" class="{{season .LiturgicalDay}}">
+        <td class="num">{{.Number}}</td>
+        <td>
+          {{$subject := subject .Title .LiturgicalDay}}
+          {{if eq .Status "downloaded"}}
+          <form hx-post="/open" hx-swap="none"><input type="hidden" name="path" value="{{.Path}}"><button class="title-button" title="Assistir: {{$subject}}">{{$subject}}</button></form>
+          {{else}}
+          <span class="title">{{if .Title}}{{$subject}}{{else}}{{.ID}}{{end}}</span> <span class="badge {{.Status}}">{{itemLabel .Status}}</span>
+          {{end}}
+          <p class="meta">{{with .LiturgicalDay}}<span>{{day .}}</span>{{end}}{{with uploadDate .UploadDate}}<span>{{.}}</span>{{end}}{{with bytes .Size}}<span>{{.}}</span>{{end}}</p>
+          {{if .Error}}<p class="hint">{{if .Attempts}}{{count .Attempts "tentativa" "tentativas"}}: {{end}}{{.Error}}</p>{{end}}
+        </td>
+        <td class="actions-cell">{{template "library-actions" .}}</td>
+      </tr>
+    {{else}}
+      <tr><td colspan="3" class="empty">Nenhuma homilia com esse filtro.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+
+  {{if gt .Pages 1}}
+  <nav class="actions pagination" aria-label="Páginas">
+    {{with .Previous}}<button type="button" class="button secondary small" hx-get="/partials/homilies/library/results?page={{.}}" hx-include="#library-filters" hx-target="#library-results" hx-swap="outerHTML">Anterior</button>{{end}}
+    <span class="muted small">Página {{.Page}} de {{.Pages}}</span>
+    {{with .Next}}<button type="button" class="button secondary small" hx-get="/partials/homilies/library/results?page={{.}}" hx-include="#library-filters" hx-target="#library-results" hx-swap="outerHTML">Próxima</button>{{end}}
+  </nav>
+  {{end}}
+  {{end}}
+</div>
+{{end}}
+
+{{define "library-actions"}}
+{{if eq .Status "downloaded"}}
+  <form hx-post="/open" hx-swap="none"><input type="hidden" name="path" value="{{.Path}}"><input type="hidden" name="reveal" value="1"><button class="link-button">Na pasta</button></form>
+{{else if .ID}}
+  {{$waiting := or (eq .Status "pending") (eq .Status "not_downloaded")}}
+  {{if $waiting}}
+  <form hx-post="/homilies/items/{{.ID}}/download" hx-confirm="Baixar agora? Ele recebe o próximo número da sequência, a não ser que você defina um número fixo antes."><button class="button small">Baixar agora</button></form>
+  {{end}}
+  {{if eq .Status "ignored"}}
+  <form hx-post="/homilies/items/{{.ID}}/unignore"><button class="link-button">Deixar de ignorar</button></form>
+  {{else}}
+  <details class="menu" name="row-menu">
+    <summary>Mais</summary>
+    <div class="menu-panel">
+      {{if or (eq .Status "pending") (eq .Status "unavailable")}}
+      <form hx-post="/homilies/items/{{.ID}}/retry"><button class="menu-item">Tentar de novo na próxima</button></form>
+      {{end}}
+      <form hx-post="/homilies/items/{{.ID}}/ignore" hx-confirm="Nunca baixar esse vídeo?"><button class="menu-item">Ignorar este vídeo</button></form>
+      {{if $waiting}}
+      <form hx-post="/homilies/items/{{.ID}}/number" class="menu-form">
+        <label for="number-{{.ID}}">Número fixo</label>
+        <div class="folder-field">
+          <input type="text" id="number-{{.ID}}" name="number" placeholder="1558a" pattern="[0-9]{3,5}[a-zA-Z]?">
+          <button class="button secondary small">Salvar</button>
+        </div>
+        <p class="hint">Encaixa uma homilia atrasada sem renumerar as seguintes. Vazio remove.</p>
+      </form>
+      {{end}}
+    </div>
+  </details>
+  {{end}}
+{{end}}
+{{end}}
+
+{{define "playlist-form"}}
+<form hx-post="/homilies/playlist">
+  <label for="playlist_url">Link da playlist</label>
+  <input type="text" id="playlist_url" name="playlist_url" value="{{.PlaylistURL}}" required spellcheck="false"
+         placeholder="https://www.youtube.com/playlist?list=...">
+  <p class="hint">Serve o link da playlist ou o link de um vídeo aberto dentro dela (com "list=" no endereço).</p>
+  {{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}
+  <div id="playlist-info"></div>
+  <div class="actions">
+    <button type="button" class="button secondary" hx-post="/homilies/playlist/check" hx-include="#playlist_url"
+            hx-target="#playlist-info" hx-indicator="#playlist-checking">Verificar</button>
+    <button class="button">Salvar playlist</button>
+    <span id="playlist-checking" class="muted small htmx-indicator">Consultando o YouTube…</span>
+  </div>
+</form>
+{{end}}
+
+{{define "playlist-info"}}
+<div class="preview">
+  <p class="preview-title">{{.Title}}</p>
+  <p class="muted">{{.Channel}} · {{.Total}} vídeos</p>
+  {{if .Recent}}
+  <p class="small">Mais recentes:</p>
+  <ul class="plain small">{{range .Recent}}<li>{{.Title}}</li>{{end}}</ul>
+  {{end}}
+</div>
+{{end}}
+
+{{define "destination-form"}}
+<form hx-post="/homilies/destination">
+  <label for="destination_dir">Pasta das homilias</label>
+  {{template "folder-field" (dict "ID" "destination_dir" "Name" "destination_dir" "Value" .DestinationDir)}}
+  <p class="hint">Normalmente dentro do OneDrive, para os arquivos aparecerem nos outros aparelhos.</p>
+  {{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}
+  <div class="actions"><button class="button">Salvar pasta</button></div>
+</form>
+{{end}}
+
+{{define "anchor-options"}}
+<form hx-post="/homilies/anchor" hx-indicator="#anchor-saving">
+  <p>Arquivo de maior número na pasta:</p>
+  <p class="preview-title">{{.Options.HighestFileName}}</p>
+  <p>Qual destas entradas da playlist é esse arquivo?</p>
+  {{range $i, $option := .Options.Options}}
+  <label class="choice"><input type="radio" name="video" value="{{$option.ID}}" required {{if eq $i 0}}checked{{end}}> <span>{{$option.Title}}</span></label>
+  {{end}}
+  {{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}
+  <div class="actions">
+    <button class="button">Confirmar</button>
+    <span id="anchor-saving" class="muted small htmx-indicator">Registrando…</span>
+  </div>
+</form>
+{{end}}
+
+{{define "sync-log"}}
+<div hx-get="/partials/homilies/log" hx-trigger="sse:homilies" hx-swap="outerHTML">
+  {{if .Running}}
+    <p class="status busy"><span class="dot"></span>Sincronizando…</p>
+  {{else if .LastRun}}
+    <p class="muted">
+      {{if .LastRun.Scheduled}}Sincronização agendada{{else}}Sincronização manual{{end}}
+      de {{datetime .LastRun.Started}}, terminada {{datetime .LastRun.Finished}}
+      {{if .LastRun.Error}}— {{.LastRun.Error}}{{end}}.
+    </p>
+  {{else}}
+    <p class="muted">Nenhuma sincronização desde que o app abriu. O registro completo fica no arquivo desktop.log, na pasta do app.</p>
+  {{end}}
+  {{if .Log}}<pre class="log">{{range .Log}}{{.}}
+{{end}}</pre>{{end}}
+</div>
+{{end}}

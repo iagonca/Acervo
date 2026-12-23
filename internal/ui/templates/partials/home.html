@@ -1,0 +1,72 @@
+{{define "home-cards"}}
+{{if .Updates.PendingRestart}}
+<div class="banner">
+  <span>A versão {{.Updates.PendingRestart}} do Acervo foi baixada e entra quando o app reiniciar.</span>
+  <form hx-post="/updates/restart" hx-confirm="Reiniciar o Acervo agora? Downloads em andamento serão interrompidos.">
+    <button class="button small">Reiniciar agora</button>
+  </form>
+</div>
+{{end}}
+
+{{$h := .Homilies}}
+<section class="overview">
+  {{with .Headline}}
+  <div class="overview-text">
+    <h1 class="headline {{.Tone}}">{{.Text}}</h1>
+    {{if .Detail}}<p class="muted">{{.Detail}}</p>{{end}}
+    {{if .Link}}<p><a href="{{.Link}}">{{.LinkLabel}}</a></p>{{end}}
+  </div>
+  {{end}}
+  {{if $h.Running}}
+  <form hx-post="/homilies/sync/cancel"><button class="button secondary">Interromper</button></form>
+  {{else}}
+  <form hx-post="/homilies/sync"><button class="button">Sincronizar agora</button></form>
+  {{end}}
+</section>
+{{if and $h.Running $h.Log}}<pre class="log log-tail">{{range $h.Log}}{{.}}
+{{end}}</pre>{{end}}
+
+{{with $h.Status}}
+{{with .Latest}}
+<article class="latest {{season .LiturgicalDay}}">
+  <p class="latest-number">{{.Number}}</p>
+  <div>
+    <p class="muted">Última homilia</p>
+    <h2 class="latest-title">{{subject .Title .LiturgicalDay}}</h2>
+    {{if .LiturgicalDay}}<p class="latest-day">{{day .LiturgicalDay}}</p>{{end}}
+    <div class="actions">
+      <form hx-post="/open" hx-swap="none"><input type="hidden" name="path" value="{{.Path}}"><button class="button secondary">Assistir</button></form>
+      <form hx-post="/open" hx-swap="none"><input type="hidden" name="path" value="{{.Path}}"><input type="hidden" name="reveal" value="1"><button class="link-button">Mostrar na pasta</button></form>
+    </div>
+  </div>
+</article>
+{{else}}
+<p class="empty">A pasta ainda não tem homilias. Sincronize para baixar as primeiras.</p>
+{{end}}
+<ul class="summary">
+  <li><a href="/homilies">{{count .Files "homilia na pasta" "homilias na pasta"}}</a></li>
+  {{if .Gaps}}<li><a href="/homilies#gaps">{{count (len .Gaps) "dia falta na sequência" "dias faltam na sequência"}}</a></li>{{end}}
+  <li>{{if $.Scheduled}}Próxima sincronização {{datetime $h.NextRun}}{{else}}Sincronização automática desligada (<a href="/settings">ligar</a>){{end}}</li>
+</ul>
+{{end}}
+
+{{if or .Running .Queued .Recent}}
+<section class="home-section">
+  <header class="section-header"><h2>Outros vídeos</h2><a href="/downloads">Ver todos</a></header>
+  {{range .Running}}{{range .Items}}{{if not .Done}}
+  <div class="mini-job">
+    <p>{{if .Title}}{{.Title}}{{else}}{{.ID}}{{end}} <span class="muted">{{stageLabel .Stage}} {{percent .Percent}}</span></p>
+    {{template "progress" (percentNum .Percent)}}
+  </div>
+  {{end}}{{else}}<p class="muted">Preparando {{count (len .Request.URLs) "link" "links"}}…</p>{{end}}{{end}}
+  {{if .Queued}}<p class="muted">{{count .Queued "pedido na fila" "pedidos na fila"}}.</p>{{end}}
+  {{if not .Running}}{{range .Recent}}
+  <p class="muted">{{count .OK "arquivo" "arquivos"}}, {{jobLabel .State}} {{datetime .FinishedAt}}</p>
+  {{end}}{{end}}
+</section>
+{{end}}
+
+{{if .Updates.Error}}
+<p class="muted">A última busca por atualizações falhou. <a href="/settings#updates">Ver em Configurações</a></p>
+{{end}}
+{{end}}

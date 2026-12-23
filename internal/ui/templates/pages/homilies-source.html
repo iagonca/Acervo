@@ -1,0 +1,20 @@
+{{define "content"}}
+<h1>Homilias</h1>
+{{template "homilies-subnav" "source"}}
+<section class="setting">
+  <div><h2>Playlist</h2><p>De onde as homilias vêm. Se você trocar de playlist com homilias já na pasta, o app pede um novo ponto de partida.</p></div>
+  <div>{{template "playlist-form" .Data}}</div>
+</section>
+<section class="setting">
+  <div><h2>Pasta</h2><p>Para onde elas vão. Trocar de pasta não move os arquivos que já estão na antiga.</p></div>
+  <div>{{template "destination-form" .Data}}</div>
+</section>
+<section class="setting">
+  <div><h2>Reler os arquivos</h2><p>Para quando a lista não bate com o que está na pasta. O app lê os dados gravados em cada vídeo.</p></div>
+  <div>
+    <form hx-post="/homilies/rebuild" hx-confirm="Reler todos os arquivos da pasta? Os que estão só na nuvem serão baixados pelo OneDrive.">
+      <button class="button secondary">Reler a pasta</button>
+    </form>
+  </div>
+</section>
+{{end}}

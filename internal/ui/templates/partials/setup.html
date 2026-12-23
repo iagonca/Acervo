@@ -1,0 +1,23 @@
+{{define "setup-components"}}
+<div id="setup-components" hx-get="/partials/setup/components" hx-trigger="sse:setup" hx-swap="outerHTML">
+  {{range .Steps}}
+  <div class="component">
+    <span class="icon {{.State}}">{{if eq .State "done"}}✓{{else if eq .State "skipped"}}–{{else if eq .State "failed"}}✕{{else if eq .State "running"}}…{{else}}·{{end}}</span>
+    <div>
+      <div>{{.Label}}{{if eq .State "skipped"}} <span class="muted small">(já instalado)</span>{{end}}</div>
+      {{if and (eq .State "running") (gt .Total 0)}}{{template "progress" .Percent}}<span class="muted small">{{bytes .Done}} de {{bytes .Total}}</span>{{end}}
+      {{if .Error}}<div class="small error-text">{{.Error}}</div>{{end}}
+    </div>
+  </div>
+  {{end}}
+  <div class="actions">
+    {{if .Running}}
+      <span class="status busy"><span class="dot"></span>Instalando…</span>
+    {{else if .Ready}}
+      <a class="button" href="/setup/destination">Continuar</a>
+    {{else}}
+      <button class="button" hx-post="/setup/components" hx-target="#setup-components" hx-swap="outerHTML">{{if .Failed}}Tentar de novo{{else}}Instalar{{end}}</button>
+    {{end}}
+  </div>
+</div>
+{{end}}

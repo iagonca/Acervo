@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1>{{if .SetupPending}}Ponto de partida{{else}}Homilias{{end}}</h1>
+{{if not .SetupPending}}{{template "homilies-subnav" "anchor"}}{{end}}
+<section class="narrow">
+  {{if .Data.Changed}}<div class="banner"><span>A playlist mudou. Registre de novo o que já está na pasta.</span></div>{{end}}
+  <p>O ponto de partida diz ao app qual vídeo da playlist é a homilia de maior número na pasta. Tudo dali para trás é marcado como já baixado, e o app passa a baixar só o que vier depois.</p>
+  <p class="hint">Isso é feito uma vez, porque os arquivos antigos não guardam o código do vídeo do YouTube.</p>
+  <div hx-get="/partials/homilies/anchor-options?next={{.Data.Next}}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="status busy"><span class="dot"></span>Consultando a playlist no YouTube (leva uns 15 segundos)…</p>
+  </div>
+</section>
+{{end}}

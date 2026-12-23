@@ -1,0 +1,174 @@
+{{define "content"}}
+<h1>Baixar vídeos</h1>
+<div class="split">
+<section>
+  <form id="download-form" hx-post="/downloads">
+    <label for="urls">Links</label>
+    <textarea id="urls" name="urls" required placeholder="Cole um link por linha. Vídeos, playlists ou canais."></textarea>
+    <div id="inspect-result"></div>
+
+    <div class="form-row">
+      <div>
+        <label for="preset">O que baixar</label>
+        <select id="preset" name="preset">
+          {{range presets}}<option value="{{.Key}}">{{.Label}}</option>{{end}}
+        </select>
+      </div>
+      <div>
+        <label for="opt-container">Formato do vídeo</label>
+        <select id="opt-container" name="opt.container">
+          <option value="mp4" selected>MP4 (toca em tudo)</option>
+          <option value="mkv">MKV (aceita qualquer faixa)</option>
+          <option value="webm">WebM</option>
+          <option value="">Automático</option>
+        </select>
+        <p class="hint">Nos downloads só de áudio, vale o formato escolhido em “O que baixar”.</p>
+      </div>
+      {{if .Data.Presets}}
+      <div>
+        <label for="user-preset">Predefinição salva</label>
+        <select id="user-preset" data-apply-preset>
+          <option value="">— escolher —</option>
+          {{range .Data.Presets}}<option value="{{.Name}}" data-preset="{{.JSON}}">{{.Name}}</option>{{end}}
+        </select>
+      </div>
+      {{end}}
+    </div>
+
+    <label for="destination">Salvar em</label>
+    {{template "folder-field" (dict "ID" "destination" "Name" "destination" "Value" .Data.Destination)}}
+    <p class="hint">A pasta padrão fica nas Configurações. Aqui você pode escolher outra só para este lote.</p>
+
+    <details class="more">
+      <summary>Opções avançadas</summary>
+      <div class="form-row">
+        <div>
+          <label for="opt-codec">Compatibilidade</label>
+          <select id="opt-codec" name="opt.codec">
+            <option value="">Automático (arquivo menor)</option>
+            <option value="compatible">Máxima (H.264, toca em TVs antigas)</option>
+          </select>
+        </div>
+        <div>
+          <label for="opt-height">Resolução máxima</label>
+          <select id="opt-height" name="opt.max_height">
+            <option value="">A da predefinição</option>
+            <option value="2160">4K (2160p)</option>
+            <option value="1440">1440p</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+            <option value="360">360p</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Legendas</h3>
+      <label class="inline"><input type="checkbox" name="opt.subtitles.download"> Baixar legendas</label>
+      <label class="inline"><input type="checkbox" name="opt.subtitles.embed"> Embutir no vídeo</label>
+      <label class="inline"><input type="checkbox" name="opt.subtitles.auto"> Incluir as geradas automaticamente</label>
+      <label for="opt-languages">Idiomas</label>
+      <input type="text" id="opt-languages" name="opt.subtitles.languages" value="pt, en" class="short">
+
+      <h3>Extras</h3>
+      <div class="form-row">
+        <div>
+          <label for="opt-thumbnail">Capa</label>
+          <select id="opt-thumbnail" name="opt.thumbnail">
+            <option value="none">Não</option>
+            <option value="embed">Embutir no arquivo</option>
+            <option value="save">Salvar como imagem</option>
+          </select>
+        </div>
+        <div>
+          <label for="opt-sponsorblock">Patrocínios (SponsorBlock)</label>
+          <select id="opt-sponsorblock" name="opt.sponsorblock">
+            <option value="none">Manter</option>
+            <option value="remove">Cortar os trechos</option>
+            <option value="mark">Marcar como capítulos</option>
+          </select>
+        </div>
+      </div>
+      <label class="inline"><input type="checkbox" name="opt.embed_metadata" checked> Gravar título, canal e data no arquivo</label>
+      <label class="inline"><input type="checkbox" name="opt.embed_chapters" checked> Gravar os capítulos</label>
+      <label class="inline"><input type="checkbox" name="opt.skip_downloaded"> Pular o que já foi baixado antes por aqui</label>
+
+      <h3>Playlists</h3>
+      <div class="form-row">
+        <div>
+          <label for="opt-whole">Link de vídeo dentro de playlist</label>
+          <select id="opt-whole" name="opt.playlist.whole">
+            <option value="yes">Baixar a playlist inteira</option>
+            <option value="no">Baixar só o vídeo</option>
+          </select>
+        </div>
+        <div>
+          <label for="opt-items">Quais itens</label>
+          <input type="text" id="opt-items" name="opt.playlist.items" placeholder="ex.: 1-10,15">
+        </div>
+      </div>
+      <label class="inline"><input type="checkbox" name="opt.playlist.reverse"> Do mais antigo para o mais novo</label>
+
+      <h3>Nome dos arquivos</h3>
+      <div class="form-row">
+        <div>
+          <select name="opt.filename" aria-label="Modelo de nome">
+            <option value="title">Título</option>
+            <option value="channel_title">Canal - Título</option>
+            <option value="index_title">Nº na playlist - Título</option>
+            <option value="custom">Personalizado</option>
+          </select>
+        </div>
+        <div>
+          <input type="text" name="opt.custom_template" placeholder="%(upload_date)s - %(title)s.%(ext)s" aria-label="Modelo personalizado">
+        </div>
+      </div>
+
+      <h3>Rede</h3>
+      <div class="form-row">
+        <div>
+          <label for="opt-rate">Limite de velocidade</label>
+          <input type="text" id="opt-rate" name="opt.rate_limit" placeholder="ex.: 2M" class="short">
+        </div>
+        <div>
+          <label for="opt-cookies">Usar login do navegador</label>
+          <select id="opt-cookies" name="opt.cookies_browser">
+            <option value="">Não</option>
+            <option value="firefox">Firefox</option>
+            <option value="edge">Edge</option>
+            <option value="chrome">Chrome</option>
+            <option value="brave">Brave</option>
+          </select>
+          <p class="hint">Para vídeos com restrição de idade ou de membros. No Windows costuma funcionar só com o Firefox.</p>
+        </div>
+      </div>
+
+      <label for="extra_args">Opções do yt-dlp</label>
+      <input type="text" id="extra_args" name="extra_args" spellcheck="false" placeholder="--sub-format srt --retries 20">
+      <p class="hint">Valem por cima das escolhas acima. O app aceita só as opções de formato, legendas, seleção e rede, pelo nome completo.</p>
+
+      <h3>Guardar estas escolhas</h3>
+      <div class="folder-field">
+        <input type="text" name="new_preset_name" placeholder="Nome da predefinição">
+        <button type="button" class="button secondary" hx-post="/downloads/presets" hx-include="#download-form">Salvar predefinição</button>
+      </div>
+      {{if .Data.Presets}}
+      <p class="small muted">Salvas:
+        {{range .Data.Presets}}
+        <button type="button" class="link-button small" name="preset_name" value="{{.Name}}" hx-post="/downloads/presets/delete" hx-confirm="Apagar a predefinição “{{.Name}}”?">{{.Name}} ×</button>
+        {{end}}
+      </p>
+      {{end}}
+    </details>
+
+    <div class="actions">
+      <button class="button">Baixar</button>
+      <button type="button" class="button secondary" hx-post="/downloads/inspect" hx-include="#urls" hx-target="#inspect-result" hx-indicator="#inspecting">Analisar o primeiro link</button>
+      <span id="inspecting" class="muted small htmx-indicator">Consultando…</span>
+    </div>
+  </form>
+</section>
+
+{{template "queue" .Data.Queue}}
+</div>
+{{end}}

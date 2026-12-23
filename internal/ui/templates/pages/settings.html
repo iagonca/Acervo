@@ -1,0 +1,47 @@
+{{define "content"}}
+{{$d := .Data}}
+<h1>Configurações</h1>
+
+<section class="setting" id="schedule">
+  <div><h2>Sincronização das homilias</h2><p>Se o computador estiver desligado no horário, ela acontece assim que ele ligar.</p></div>
+  <form hx-post="/settings/schedule">
+    <label class="inline"><input type="checkbox" name="enabled" {{if $d.Config.Schedule.Enabled}}checked{{end}}> Sincronizar sozinho todo dia</label>
+    <label for="time">Horário</label>
+    <input type="time" id="time" name="time" value="{{$d.Config.Schedule.Time}}" class="short" required>
+    {{if $d.Config.Schedule.Enabled}}<p class="hint">Próxima: {{datetime $d.NextRun}}.</p>{{end}}
+    <div class="actions"><button class="button">Salvar horário</button></div>
+  </form>
+</section>
+
+<section class="setting" id="downloads">
+  <div><h2>Outros vídeos</h2><p>Valem para a página Baixar. A pasta pode ser trocada a cada download.</p></div>
+  <form hx-post="/settings/downloader">
+    <label for="default_destination">Pasta padrão</label>
+    {{template "folder-field" (dict "ID" "default_destination" "Name" "default_destination" "Value" $d.Config.Downloader.DefaultDestination "Optional" true)}}
+    <p class="hint">Vazio usa a pasta Downloads.</p>
+    <label for="concurrency">Downloads ao mesmo tempo</label>
+    <select id="concurrency" name="concurrency" class="short">
+      {{range $d.ConcurrencyChoices}}<option value="{{.}}" {{if eq . $d.Config.Downloader.Concurrency}}selected{{end}}>{{.}}</option>{{end}}
+    </select>
+    <div class="actions"><button class="button">Salvar</button></div>
+  </form>
+</section>
+
+<section class="setting" id="updates">
+  <div><h2>Atualizações</h2><p>O app procura sozinho uma vez por semana e só instala o que passa na conferência de assinatura.</p></div>
+  {{template "updates" $d.Updates}}
+</section>
+
+<section class="setting">
+  <div><h2>Desinstalar</h2><p>As homilias, os vídeos baixados e o registro do que já foi baixado continuam onde estão.</p></div>
+  <details class="more">
+    <summary>Desinstalar o Acervo</summary>
+    <form hx-post="/settings/uninstall" hx-confirm="Desinstalar o Acervo?">
+      <p>Remove o app, o início automático e o atalho do Menu Iniciar.</p>
+      <label for="confirm">Para confirmar, digite DESINSTALAR</label>
+      <input type="text" id="confirm" name="confirm" class="medium" autocomplete="off">
+      <div class="actions"><button class="button danger">Desinstalar</button></div>
+    </form>
+  </details>
+</section>
+{{end}}
