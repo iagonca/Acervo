@@ -56,7 +56,7 @@ jobs:
           sha256="$(grep -A1 'ffmpeg.*\.zip' "$GITHUB_WORKSPACE/internal/install/tool.go" | grep -oE '[0-9a-f]{64}')"
           curl -fsSLo ffmpeg.zip "$url"
           printf '%s *%s\n' "$YTDLP_SHA256" yt-dlp.exe "$sha256" ffmpeg.zip | sha256sum -c -
-          unzip -qj ffmpeg.zip '*/bin/ff*.exe'
+          7z e ffmpeg.zip -r 'ffmpeg.exe' 'ffprobe.exe' > /dev/null
           cygpath -w "$tools" >> "$GITHUB_PATH"
           echo "ACERVO_YTDLP=$(cygpath -w "$tools/yt-dlp.exe")" >> "$GITHUB_ENV"
       - run: go test ./...
