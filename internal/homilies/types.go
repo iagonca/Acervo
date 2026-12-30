@@ -79,6 +79,7 @@ type Entry struct {
 
 // AnchorOptions é o que a tela de ancoragem precisa.
 type AnchorOptions struct {
+	BatchLimit      int
 	HighestNumber   string
 	HighestFileName string
 	Options         []Entry

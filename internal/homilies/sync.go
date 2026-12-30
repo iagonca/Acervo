@@ -116,6 +116,7 @@ func (r *syncRun) execute(ctx context.Context, forced []string) error {
 	r.result.PlaylistTotal = len(entries)
 	r.log("Playlist com %d vídeos.", len(entries))
 	r.state.recordListing(entries, timestamp(r.service.now()))
+	r.state.releasePublished(entries)
 
 	candidates, err := selectCandidates(entries, r.state, r.config)
 	if err != nil {
@@ -130,6 +131,11 @@ func (r *syncRun) execute(ctx context.Context, forced []string) error {
 	if len(candidates) == 0 {
 		r.log("Nada novo.")
 		return nil
+	}
+	// O que saiu do ar ou desistiu continua em CatchUp: só há outro lote se este
+	// veio cheio.
+	if len(candidates) >= r.config.SafetyLimit && len(r.state.CatchUp) > len(candidates) {
+		r.log("Recuperação em lotes. Ao terminar este lote, clique em Sincronizar agora para continuar ou aguarde a próxima sincronização.")
 	}
 	r.log("%d vídeo(s) a baixar.", len(candidates))
 
@@ -217,6 +223,10 @@ func (r *syncRun) fail(ctx context.Context, videoID, title string, err error) er
 	switch kind {
 	case ytdlp.Blocked:
 		return err
+	case ytdlp.Private:
+		// Nada é registrado: a homilia de amanhã fica na playlist, fechada, até a
+		// hora de ser publicada, e não pode gastar as tentativas.
+		r.log("Ainda não publicado, fica para a próxima sincronização: %s", title)
 	case ytdlp.Permanent:
 		r.state.recordUnavailable(videoID, message)
 		r.result.Unavailable = append(r.result.Unavailable, UnavailableItem{title, truncate(message, messageLimit)})

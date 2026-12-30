@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/iagonca/Acervo/internal/atomicfile"
 	"github.com/iagonca/Acervo/internal/ytdlp"
@@ -77,6 +78,9 @@ func (e *listedEntry) UnmarshalJSON(data []byte) error {
 // arquivo pode ser refeito lendo os .mp4. O que só existe aqui são as
 // pendências e os vídeos ignorados.
 type state struct {
+	// CatchUp são os vídeos que a pessoa já aprovou recuperar: vêm em lotes, sem
+	// contar no limite que protege contra novidades demais.
+	CatchUp     map[string]bool           `json:"catch_up,omitempty"`
 	Downloaded  map[string]downloadRecord `json:"downloaded"`
 	Pending     map[string]pendingRecord  `json:"pending"`
 	Unavailable map[string]string         `json:"unavailable"`
@@ -116,6 +120,7 @@ func (s *state) listedTitle(videoID string) string {
 }
 
 func (s *state) recordDownload(videoID string, record downloadRecord) {
+	delete(s.CatchUp, videoID)
 	s.Downloaded[videoID] = record
 	delete(s.Pending, videoID)
 }
@@ -148,6 +153,23 @@ func (s *state) ignore(videoID, title string) {
 func (s *state) release(videoID string) {
 	delete(s.Pending, videoID)
 	delete(s.Unavailable, videoID)
+}
+
+// releasePublished devolve à fila o que a versão 1.0.0 deu por perdido quando
+// ainda estava agendado. Ter título na listagem indica que já foi publicado.
+func (s *state) releasePublished(entries []ytdlp.Entry) {
+	for _, entry := range entries {
+		if entry.Title == "" || !strings.Contains(strings.ToLower(s.Unavailable[entry.ID]), "private video") {
+			continue
+		}
+		delete(s.Unavailable, entry.ID)
+		if !s.isKnown(entry.ID) {
+			if s.CatchUp == nil {
+				s.CatchUp = map[string]bool{}
+			}
+			s.CatchUp[entry.ID] = true
+		}
+	}
 }
 
 func (s *state) recordListing(entries []ytdlp.Entry, at string) {

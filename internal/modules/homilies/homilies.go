@@ -421,9 +421,9 @@ func (m *Module) SetDestination(path string) error {
 }
 
 // Anchor marca o acervo herdado como resolvido a partir do vídeo escolhido.
-func (m *Module) Anchor(ctx context.Context, videoID string) (result homilies.AnchorResult, err error) {
+func (m *Module) Anchor(ctx context.Context, videoID, file string, before int) (result homilies.AnchorResult, err error) {
 	err = m.mutate(func() (err error) {
-		result, err = m.deps.Service.Anchor(ctx, videoID)
+		result, err = m.deps.Service.AnchorFromPreview(ctx, videoID, file, before)
 		return err
 	})
 	return result, err

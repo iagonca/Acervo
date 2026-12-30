@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -263,5 +264,123 @@ func TestRebuildReadsTheIDsFromTheFiles(t *testing.T) {
 	}
 	if record := mustState(t, config).Downloaded["abcdefghijk"]; record.Number != "0001" || record.FileName != "0001 - A.mp4" {
 		t.Fatalf("registro = %+v", record)
+	}
+}
+
+func TestCorrectAnchorRecoversOlderVideosInBatches(t *testing.T) {
+	ctx := context.Background()
+	const file = "1650 - Homilia 3af 30 STC - INHABITAÇÃO.mp4"
+	yt := &fakeYouTube{}
+	for i := 0; i < 58; i++ {
+		id := strconv.Itoa(i)
+		yt.entries = append(yt.entries, ytdlp.Entry{ID: id, Title: "Homilia " + id})
+	}
+	yt.entries[0].Title = ""
+	yt.entries[56].Title = "Homilia 3af 30 STC - INHABITAÇÃO"
+	s, c := newTestService(t, yt, file)
+	opts, err := s.AnchorOptions(ctx)
+	if err != nil || len(opts.Options) != 58 || opts.Options[56].ID != "56" {
+		t.Fatalf("opções: %v %v", opts, err)
+	}
+	state := newState()
+	for _, e := range yt.entries {
+		state.Downloaded[e.ID] = downloadRecord{Origin: originAnchor}
+	}
+	state.Downloaded["54"] = downloadRecord{Origin: originDownload, FileName: "1649 - Outro.mp4"}
+	state.Downloaded["57"] = downloadRecord{Origin: originRebuild, FileName: "1648 - Antigo.mp4"}
+	state.Ignored["53"] = "ignorado"
+	if err := s.saveState(c, state); err != nil {
+		t.Fatal(err)
+	}
+	for _, x := range []struct {
+		id, file string
+		position int
+	}{{"0", file, 0}, {"56", file, 55}, {"56", "1651 - Outra.mp4", 56}} {
+		if _, err := s.AnchorFromPreview(ctx, x.id, x.file, x.position); err == nil {
+			t.Fatal("aceitou opção inválida", x)
+		}
+	}
+	if _, err := s.AnchorFromPreview(ctx, "56", file, 56); err != nil {
+		t.Fatal(err)
+	}
+	_, st, err := s.load()
+	if err != nil || st.Downloaded["54"].Origin != originDownload || st.Downloaded["57"].Origin != originRebuild || len(st.CatchUp) != 54 {
+		t.Fatalf("estado após correção: %+v, %v", st, err)
+	}
+	for _, n := range []int{30, 54, 54} {
+		if _, err := s.Sync(ctx, nil); err != nil {
+			t.Fatal(err)
+		}
+		if len(yt.fetched) != n {
+			t.Fatalf("consultas %v, esperava %d", yt.fetched, n)
+		}
+	}
+	if yt.fetched[0] != "55" || yt.fetched[1] != "52" || yt.fetched[53] != "0" {
+		t.Fatal(yt.fetched)
+	}
+	_, st, err = s.load()
+	if err != nil || st.Downloaded["55"].Number != "1651" || len(st.CatchUp) != 0 {
+		t.Fatal(st, err)
+	}
+}
+
+func TestAnchorAcceptsTheSecondCopyOfARepeatedVideo(t *testing.T) {
+	yt := &fakeYouTube{entries: []ytdlp.Entry{
+		{ID: "new", Title: "Nova"}, {ID: "same", Title: "Igual"}, {ID: "old", Title: "Antiga"}, {ID: "same", Title: "Igual"},
+	}}
+	const file = "1650 - Igual.mp4"
+	s, _ := newTestService(t, yt, file)
+	if _, err := s.AnchorFromPreview(context.Background(), "same", file, 3); err != nil {
+		t.Fatal(err)
+	}
+	_, st, err := s.load()
+	if err != nil || st.Downloaded["same"].Number == "" || st.isKnown("new") || !st.isKnown("old") {
+		t.Fatalf("%+v, %v", st, err)
+	}
+	if _, err := s.AnchorFromPreview(context.Background(), "same", file, 4); err == nil {
+		t.Fatal("aceitou uma posição fora da playlist")
+	}
+}
+
+func TestScheduledVideoIsDownloadedAfterItIsPublished(t *testing.T) {
+	const private = "[youtube] x: Private video. If the owner of this video has granted you access, please sign in."
+	ctx := context.Background()
+	yt := &fakeYouTube{
+		entries:  []ytdlp.Entry{{ID: "tomorrow"}, {ID: "lost", Title: "Perdida pela 1.0.0"}, {ID: "old", Title: "Antiga"}},
+		failures: map[string]string{"tomorrow": private},
+	}
+	s, c := newTestService(t, yt, "1650 - Antiga.mp4")
+	st := newState()
+	st.Downloaded["old"] = downloadRecord{Number: "1650", Origin: originAnchor}
+	st.Unavailable["lost"] = private
+	if err := s.saveState(c, st); err != nil {
+		t.Fatal(err)
+	}
+	// Mais vezes que MaxAttempts: esperar a publicação não gasta tentativas.
+	for range c.MaxAttempts + 1 {
+		if _, err := s.Sync(ctx, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	st = mustState(t, c)
+	if st.Downloaded["lost"].Number != "1651" || st.isKnown("tomorrow") || len(st.Pending) != 0 {
+		t.Fatalf("antes da publicação: %+v", st)
+	}
+	yt.entries[0].Title, yt.failures = "Homilia de amanhã", nil
+	if _, err := s.Sync(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := mustState(t, c).Downloaded["tomorrow"].Number; got != "1652" {
+		t.Fatalf("depois da publicação: número %q", got)
+	}
+}
+
+func TestCatchUpDoesNotApproveUnrelatedBatch(t *testing.T) {
+	c := defaultConfig()
+	c.SafetyLimit = 1
+	st := newState()
+	st.CatchUp = map[string]bool{"old": true}
+	if _, err := selectCandidates([]ytdlp.Entry{{ID: "new1"}, {ID: "new2"}, {ID: "old"}}, st, c); err == nil {
+		t.Fatal("novidades não confirmadas passaram do limite")
 	}
 }

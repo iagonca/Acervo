@@ -150,7 +150,7 @@ func TestAnchorFlow(t *testing.T) {
 	ta.youtube.playlist = ytdlp.Playlist{Declared: 2, Entries: []ytdlp.Entry{{ID: "v1", Title: "Homily Tue"}, {ID: "v2", Title: "Homily Mon"}}}
 	expectContains(t, ta.do("GET", "/partials/homilies/anchor-options", nil), "1562 - Y.mp4", "Homily Tue", `value="v2"`)
 
-	w := ta.do("POST", "/homilies/anchor", url.Values{"video": {"v1"}})
+	w := ta.do("POST", "/homilies/anchor", url.Values{"video": {"v1"}, "before": {"0"}, "file": {"1562 - Y.mp4"}})
 	if w.Header().Get("HX-Redirect") != "/homilies" {
 		t.Fatalf("ancoragem: %q", w.Header().Get("HX-Redirect"))
 	}
@@ -249,4 +249,14 @@ func newTestHomilies(t *testing.T, youtube homilies.YouTube, configFile, dataDir
 		t.Fatal(err)
 	}
 	return homilies.New(youtube, configFile, dataDir)
+}
+
+func TestAnchorDoesNotPreselectUntitledVideo(t *testing.T) {
+	ta := newTestApp(t, true)
+	ta.addFile("1650 - INHABITAÇÃO.mp4")
+	ta.youtube.playlist = ytdlp.Playlist{Declared: 2, Entries: []ytdlp.Entry{{ID: "MjVexo4BH9E"}, {ID: "v2", Title: "INHABITAÇÃO"}}}
+	html := ta.do("GET", "/partials/homilies/anchor-options", nil).Body.String()
+	if strings.Contains(html, "checked") || strings.Contains(html, "MjVexo4BH9E") || !strings.Contains(html, `data-before="1"`) || !strings.Contains(html, "anchor-query") {
+		t.Fatal(html)
+	}
 }

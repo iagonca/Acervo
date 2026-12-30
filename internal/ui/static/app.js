@@ -70,7 +70,63 @@
     });
   }
 
+  function prepareAnchor() {
+    var query = document.getElementById("anchor-query");
+    if (!query || query.dataset.ready) return;
+    query.dataset.ready = "1";
+    var form = query.form;
+    var list = form.querySelector(".anchor-list");
+    var status = form.querySelector("#anchor-status");
+    var button = form.querySelector("button");
+    var before = form.elements.namedItem("before");
+    function normalize(text) {
+      return text.normalize("NFD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, " ").trim();
+    }
+    var rows = Array.from(list.children).map(function (node) {
+      var radio = node.querySelector("input");
+      return {node: node, radio: radio, title: radio ? normalize(node.textContent) : ""};
+    });
+    function filter() {
+      var words = normalize(query.value).split(" ");
+      var matches = 0;
+      rows.forEach(function (row) {
+        row.node.hidden = !words.every(function (word) { return row.title.includes(word); });
+        if (row.radio) {
+          row.radio.checked = false;
+          if (!row.node.hidden) matches++;
+        }
+      });
+      before.value = "";
+      button.disabled = true;
+      list.scrollTop = 0;
+      status.textContent = matches ? "Escolha uma homilia. Opções encontradas: " + matches + "." :
+        "Nenhuma homilia encontrada. Tente outra palavra ou confira a playlist.";
+    }
+    query.addEventListener("input", filter);
+    form.addEventListener("submit", function (event) {
+      var n = Number(before.value);
+      if (n > Number(status.dataset.limit) && !window.confirm(
+        "Há " + n + " entradas mais recentes. Confirma que esta é a homilia do arquivo e que deseja recuperar as próximas em lotes?"
+      )) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    list.addEventListener("change", function (event) {
+      var choice = event.target;
+      before.value = choice.dataset.before;
+      var n = Number(before.value), limit = Number(status.dataset.limit);
+      status.textContent = n === 0 ? "Este é o vídeo mais recente. Nenhum vídeo novo será baixado." :
+        "Vídeos mais recentes na playlist: " + n + ". " +
+        (n > limit ? "Sincronize em lotes de até " + limit + " até concluir." : "Só serão baixados os que faltam.");
+      button.disabled = false;
+    });
+    filter();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    prepareAnchor();
     applyProgress(document);
     // O Início leva a trechos recolhidos, como os dias que faltam.
     var linked = location.hash && document.getElementById(location.hash.slice(1));
@@ -78,6 +134,7 @@
   });
   document.addEventListener("htmx:afterSwap", function (event) {
     applyProgress(event.target);
+    prepareAnchor();
   });
   // Pedido enfileirado: limpa os links para o próximo lote.
   document.body.addEventListener("download-queued", function () {

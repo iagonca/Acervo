@@ -26,7 +26,7 @@ func TestClassify(t *testing.T) {
 		"Unable to download API page: HTTP Error 429: Too Many Requests":                                                                                        Blocked,
 		"[youtube] x: This video is unavailable":                             Permanent,
 		"[youtube] x: Video unavailable. This video has been removed":        Permanent,
-		"[youtube] x: Private video. Sign in if you've been granted access":  Permanent,
+		"[youtube] x: Private video. Sign in if you've been granted access":  Private,
 		"[youtube] x: Premieres in 2 hours":                                  Transient,
 		"Unable to download video data: HTTP Error 403: Forbidden":           Transient,
 		"[youtube] x: Requested format is not available. Use --list-formats": Transient,

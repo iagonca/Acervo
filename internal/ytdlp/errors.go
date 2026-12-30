@@ -14,6 +14,9 @@ const (
 	Transient Kind = iota
 	// Permanent é um vídeo que não existe mais ou não é acessível.
 	Permanent
+	// Private é um vídeo fechado. É assim que aparece o que está agendado para
+	// ser publicado depois, então não quer dizer que foi perdido.
+	Private
 	// Blocked é o YouTube recusando este computador: não diz nada sobre o
 	// vídeo, e insistir nos seguintes só prolonga o bloqueio.
 	Blocked
@@ -33,7 +36,6 @@ var permanentMarkers = []string{
 	"removed by the uploader",
 	"video unavailable",
 	"this video is unavailable",
-	"private video",
 	"has been terminated",
 	"video has been removed",
 	"this video is not available",
@@ -55,6 +57,8 @@ func Classify(message string) Kind {
 	switch {
 	case containsAny(text, blockedMarkers):
 		return Blocked
+	case strings.Contains(text, "private video"):
+		return Private
 	case containsAny(text, permanentMarkers):
 		return Permanent
 	}

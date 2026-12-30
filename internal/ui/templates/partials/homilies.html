@@ -169,10 +169,22 @@
 <form hx-post="/homilies/anchor" hx-indicator="#anchor-saving">
   <p>Arquivo de maior número na pasta:</p>
   <p class="preview-title">{{.Options.HighestFileName}}</p>
-  <p>Qual destas entradas da playlist é esse arquivo?</p>
+  <input type="hidden" name="file" value="{{.Options.HighestFileName}}">
+  <input type="hidden" name="before" value="">
+  <label for="anchor-query">Buscar pelo título na playlist inteira</label>
+  <input id="anchor-query" type="search" placeholder="Digite uma parte do título, mesmo sem acentos">
+  <p class="hint">Marque a mesma homilia que aparece no arquivo acima. Se não a encontrar, confira a playlist antes de continuar.</p>
+  <div class="anchor-list" role="radiogroup" aria-label="Homilia de maior número">
   {{range $i, $option := .Options.Options}}
-  <label class="choice"><input type="radio" name="video" value="{{$option.ID}}" required {{if eq $i 0}}checked{{end}}> <span>{{$option.Title}}</span></label>
+  {{if and $option.Title (ne $option.Title $option.ID)}}
+  <label class="choice"><input type="radio" name="video" value="{{$option.ID}}" data-before="{{$i}}" required> <span>{{$option.Title}}</span></label>
+  {{else}}
+  <p class="muted small">Vídeo sem título disponível. Não pode ser usado como ponto de partida.</p>
   {{end}}
+  {{end}}
+  </div>
+  <p id="anchor-status" role="status" data-limit="{{.Options.BatchLimit}}">Nenhuma homilia selecionada.</p>
+  <p class="hint">Depois de confirmar, abra Homilias → Registro e clique em Sincronizar agora. Os arquivos existentes serão mantidos.</p>
   {{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}
   <div class="actions">
     <button class="button">Confirmar</button>

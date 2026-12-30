@@ -356,3 +356,7 @@ th, td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var
   .status .dot { animation: none; }
   .progress-bar { transition: none; }
 }
+
+.anchor-list { max-height: 45vh; overflow-y: auto; border-block: 1px solid var(--border); }
+.anchor-list [hidden] { display: none; }
+.anchor-list .choice:has(:checked) { background: var(--surface-muted); }

@@ -33,16 +33,27 @@ func selectCandidates(entries []ytdlp.Entry, s *state, config Config) ([]ytdlp.E
 	var candidates []ytdlp.Entry
 	// Um vídeo pode estar duas vezes na playlist, e só deve ganhar um número.
 	seen := map[string]bool{}
-	for _, entry := range entries[:min(len(entries), max(config.RecoveryWindow, 0))] {
+	ordinary := 0
+	for i, entry := range entries {
+		if i >= config.RecoveryWindow && !s.CatchUp[entry.ID] {
+			continue
+		}
 		if !seen[entry.ID] && !s.isKnown(entry.ID) && s.Pending[entry.ID].Attempts < config.MaxAttempts {
+			if !s.CatchUp[entry.ID] {
+				ordinary++
+			}
 			seen[entry.ID] = true
 			candidates = append(candidates, entry)
 		}
 	}
-	if len(candidates) > config.SafetyLimit {
+	if ordinary > config.SafetyLimit || (config.SafetyLimit == 0 && len(candidates) > 0) {
 		return nil, &tooManyError{len(candidates), config.SafetyLimit, len(s.Downloaded) == 0}
 	}
 	slices.Reverse(candidates)
+	// A confirmação não libera outras novidades em massa nem aumenta o limite por rodada.
+	if len(candidates) > config.SafetyLimit {
+		candidates = candidates[:config.SafetyLimit]
+	}
 	return candidates, nil
 }
 

@@ -23,9 +23,6 @@ import (
 	"github.com/iagonca/Acervo/internal/ytdlp"
 )
 
-// anchorOptionCount é quantas entradas recentes aparecem na ancoragem.
-const anchorOptionCount = 15
-
 // recentCount é quantos vídeos aparecem na conferência de uma playlist.
 const recentCount = 5
 
@@ -348,7 +345,7 @@ func (s *Service) Unignore(videoID string) error {
 
 // -- ancoragem e reconstrução -------------------------------------------------
 
-// AnchorOptions devolve o maior arquivo da pasta e as entradas recentes da
+// AnchorOptions devolve o maior arquivo da pasta e todas as entradas da
 // playlist (usa a rede).
 func (s *Service) AnchorOptions(ctx context.Context) (AnchorOptions, error) {
 	config, _, err := s.load()
@@ -368,7 +365,7 @@ func (s *Service) AnchorOptions(ctx context.Context) (AnchorOptions, error) {
 		return AnchorOptions{}, err
 	}
 	return AnchorOptions{HighestNumber: highest.Number.String(), HighestFileName: highest.FileName,
-		Options: listedOptions(entries, anchorOptionCount)}, nil
+		Options: listedOptions(entries, len(entries)), BatchLimit: config.SafetyLimit}, nil
 }
 
 // Anchor marca como resolvido tudo da âncora para trás na playlist (usa a
@@ -379,6 +376,12 @@ func (s *Service) AnchorOptions(ctx context.Context) (AnchorOptions, error) {
 // maior número. Os números dos anteriores são aproximados e só servem para
 // diagnóstico; os IDs, que evitam baixar de novo, são exatos.
 func (s *Service) Anchor(ctx context.Context, videoID string) (AnchorResult, error) {
+	return s.AnchorFromPreview(ctx, videoID, "", -1)
+}
+
+// AnchorFromPreview verifica se a pasta e a posição confirmada continuam iguais.
+// Só permite recuperar em lotes os IDs anteriores à posição conferida na tela.
+func (s *Service) AnchorFromPreview(ctx context.Context, videoID, file string, before int) (AnchorResult, error) {
 	config, current, err := s.load()
 	if err != nil {
 		return AnchorResult{}, err
@@ -399,10 +402,35 @@ func (s *Service) Anchor(ctx context.Context, videoID string) (AnchorResult, err
 	if position < 0 {
 		return AnchorResult{}, fmt.Errorf("O vídeo %s não está na playlist.", videoID)
 	}
+	// A playlist repete vídeos, e a escolha pode ter sido a segunda cópia: por isso
+	// a conferência é do ID naquela posição.
+	if before >= 0 && (file != highest.FileName || before >= len(entries) || entries[before].ID != videoID) {
+		return AnchorResult{}, errors.New("A pasta ou a playlist mudou. Reabra o ponto de partida e confira a homilia novamente.")
+	}
+	if entries[position].Title == "" || entries[position].Title == videoID {
+		return AnchorResult{}, errors.New("Este vídeo está sem título. Escolha a homilia pelo título do arquivo.")
+	}
+	// Ao corrigir uma escolha, desfaça apenas as marcações estimadas. Um
+	// download real ou identificado nos metadados continua valendo.
+	current.CatchUp = nil
+	for _, e := range entries[:position] {
+		if current.Downloaded[e.ID].Origin == originAnchor {
+			delete(current.Downloaded, e.ID)
+		}
+		if before >= 0 && !current.isKnown(e.ID) && (position > config.SafetyLimit || position > config.RecoveryWindow) {
+			if current.CatchUp == nil {
+				current.CatchUp = make(map[string]bool)
+			}
+			current.CatchUp[e.ID] = true
+		}
+	}
 	number := highest.Number
 	for _, entry := range entries[position:] {
-		title := cmp.Or(entry.Title, entry.ID)
-		current.Downloaded[entry.ID] = downloadRecord{Number: number.String(), Title: title, Origin: originAnchor}
+		delete(current.CatchUp, entry.ID)
+		if old, ok := current.Downloaded[entry.ID]; !ok || old.Origin == originAnchor {
+			title := cmp.Or(entry.Title, entry.ID)
+			current.Downloaded[entry.ID] = downloadRecord{Number: number.String(), Title: title, Origin: originAnchor}
+		}
 		number = Number{Value: number.Value - 1}
 	}
 	current.recordListing(entries, timestamp(s.now()))

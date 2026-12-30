@@ -374,7 +374,12 @@ func (a *App) anchor(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), youtubeTimeout)
 	defer cancel()
-	result, err := a.Homilies.Anchor(ctx, video)
+	before, err := strconv.Atoi(formValue(r, "before"))
+	if err != nil || before < 0 || formValue(r, "file") == "" {
+		a.fail(w, r, errors.New("reabra o ponto de partida e escolha a homilia pelo título"))
+		return
+	}
+	result, err := a.Homilies.Anchor(ctx, video, formValue(r, "file"), before)
 	if err != nil {
 		a.fail(w, r, err)
 		return
